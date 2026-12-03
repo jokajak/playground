@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The LLM Plinko Machine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: game-show cabinet, a guided lesson, one idea per step
+   IDEA: a TV Plinko board whose pegs are tilted by a language model's odds
+   PICTURE: one live board that gains controls as lessons unlock
+   COLOUR and TYPE: cabinet red field, white board, electric-blue ball, gold lit pegs; Bungee + Rubik
+   LAYOUT: title and lesson rail, lesson card, machine, back/next; recap at the end */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#120e14);--ink:light-dark(#1b1416,#f4eee9);--muted:light-dark(#6b5d60,#b3a7a3);
+--red:#d7261e;--redd:#a3170f;--board:light-dark(#ffffff,#1c1620);--peg:light-dark(#3a2c30,#d9cfc8);--ball:#2f6bff;--gold:#ffc21a;--line:light-dark(#eadfd9,#3a3038);--up:light-dark(#0a7a3e,#4fd08a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--red);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+.top{color:#fff;padding:clamp(20px,3vw,40px) max(5vw,16px) 12px}
+.wrap{max-width:720px;margin:0 auto}
+h1{font:400 clamp(28px,5vw,44px)/1.05 Bungee,Impact,sans-serif;margin:0 0 12px;text-wrap:balance}
+.rail{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
+.rail button{flex:none;min-height:40px;padding:0 12px;border-radius:20px;font-size:14px;background:#ffffff22;color:#fff}
+.rail button[aria-current=step]{background:#fff;color:#1b1416;font-weight:700}
+.rail button.done::before{content:'✓ '}
+.rail button:disabled{opacity:.35}
+.cab{padding:8px max(5vw,16px) clamp(24px,4vw,48px)}
+.card{background:var(--board);border-radius:16px;padding:18px 18px 14px;margin-bottom:14px;box-shadow:0 10px 30px #0003}
+.lnum{font-size:13px;color:var(--muted)}
+.card h2{font:400 clamp(22px,4vw,30px)/1.1 Bungee,Impact,sans-serif;margin:2px 0 8px;color:var(--red)}
+.card p{margin:0 0 10px}
+.try{display:flex;gap:10px;align-items:flex-start;background:color-mix(in srgb,var(--gold) 22%,transparent);border-radius:10px;padding:10px 12px;font-weight:500}
+.try .ck{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid currentColor;display:grid;place-items:center;font-size:14px;line-height:1}
+.try.met .ck{background:var(--ink);color:var(--board);border-color:var(--ink)}
+.small{font-size:14px;color:var(--muted);margin:10px 0 0!important}
+.small b{color:var(--ink);font-weight:500}
+.machine{background:var(--redd);border-radius:22px;padding:14px;box-shadow:0 18px 40px #0005}
+.ctxp,.q,.pad{background:#0d0a0e;color:#fff;border-radius:12px;padding:10px 12px;font-size:16px}
+.cl{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:3px 0}
+.tag{font-size:12px;color:#ffd9d4;width:100%}
+.w{background:#2a2230;padding:1px 8px;border-radius:7px;color:#fff;font:inherit;border:0;min-height:0}
+button.w{cursor:pointer;display:inline-flex;flex-direction:column;align-items:center;padding:2px 8px;min-height:40px;justify-content:center}
+button.w small{font-size:11px;color:#cfc4cc;line-height:1}
+.w.pr{background:transparent;box-shadow:inset 0 0 0 1.5px #ffffff77}
+.w.new{background:var(--gold);color:#1b1416}.w.new small{color:#1b1416}
+.w.div{text-decoration:line-through;opacity:.8}
+.w.old{opacity:.65}
+.cur{width:9px;height:20px;background:var(--gold);animation:bl 1s steps(2) infinite}
+@keyframes bl{50%{opacity:0}}
+.loop{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:10px 0 0;color:#ffd9d4;font-size:13px}
+.loop span{background:#ffffff1a;color:#fff;padding:4px 9px;border-radius:8px;transition:background .2s}
+.loop span.on{background:var(--gold);color:#1b1416;font-weight:700}
+.readout{color:#ffd9d4;font-size:14px;margin:8px 4px;min-height:21px}
+.boardbox{background:var(--board);border-radius:12px;overflow:hidden}
+.fig{position:relative;width:100%}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+.slots{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));border-top:2px solid var(--line)}
+.slot{text-align:center;padding:7px 2px 9px;border-left:1px solid var(--line);line-height:1.25}
+.slot:first-child{border-left:0}
+.slot b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slots.thin .slot b{white-space:normal;overflow-wrap:anywhere;font-size:13px}
+.slot span{display:block;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.slot i{display:block;font-style:normal;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.slot i.up{color:var(--up);font-weight:700}.slot i.dn{color:var(--red);font-weight:700}
+.slot.off b{text-decoration:line-through;opacity:.45}
+.slot.hit{background:color-mix(in srgb,var(--gold) 45%,transparent)}
+.ctrls{color:#fff;margin-top:12px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+button{font:500 16px Rubik,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:0;background:#fff;color:#1b1416;cursor:pointer}
+button.go{background:var(--gold);font-weight:700}
+button.ghost{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px #ffffff88}
+.chip{min-height:40px;padding:0 12px;font-size:15px;background:#ffffff22;color:#fff}
+.chip[aria-pressed=true]{background:var(--gold);color:#1b1416;font-weight:700}
+.grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+.grp>span{font-size:14px;width:100%;color:#ffd9d4}
+button:focus-visible,input:focus-visible{outline:3px solid var(--ball);outline-offset:2px}
+button:disabled,input:disabled{opacity:.45;cursor:default}
+.sl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:4px 16px}
+.sl label{display:block;font-size:14px}.sl output{float:right;font-weight:700;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:40px;accent-color:var(--gold);margin:0}
+.res{color:#fff;font-size:15px;margin-top:8px}
+.rt{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+.rt th,.rt td{padding:7px 4px;border-bottom:1px solid #ffffff22;text-align:right;font-variant-numeric:tabular-nums}
+.rt th{color:#ffd9d4;font-weight:500}.rt th:first-child,.rt td:first-child{text-align:left}
+.rt .bar{display:block;height:6px;border-radius:3px;background:var(--gold);margin-top:3px}
+.pad .t{display:inline-block;background:#2a2230;border-radius:7px;padding:1px 8px;margin:2px 6px 2px 0;font-style:italic}
+.pad .t.rej{text-decoration:line-through;color:#ff9a8f}
+.pad .a{display:inline-block;background:var(--gold);color:#1b1416;border-radius:7px;padding:1px 8px;font-weight:700}
+.q{font-weight:500;margin-bottom:8px}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:16px}
+.nav .go{margin-left:auto}
+.recap{background:var(--bg);padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.recap h2{font:400 clamp(24px,4vw,32px)/1.1 Bungee,Impact,sans-serif;margin:0 0 16px}
+.recap table{width:100%;border-collapse:collapse}
+.recap th,.recap td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.recap th{font-size:14px;color:var(--muted);font-weight:500}
+.recap td:first-child{font-weight:700}
+.recap ul{padding-left:1.2em;max-width:70ch}.recap li{margin:6px 0}
+[hidden]{display:none!important}
+@media(max-width:600px){.slot b{font-size:12px}.slot span{font-size:11px}.slot i{font-size:10px}.recap table{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.cur{animation:none}.loop span{transition:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+<h1>An LLM is a Plinko machine</h1>
+<nav class="rail" id="rail" aria-label="Lessons"></nav>
+</div></header>
+
+<main class="cab"><div class="wrap">
+<article class="card" id="card" aria-live="polite"></article>
+<div class="machine">
+<div id="genbox">
+<div class="ctxp" id="ctxp"></div>
+<div class="loop" id="loop" aria-label="Generation loop"><span data-s="ctx">Context</span>→<span data-s="model">Model scores</span>→<span data-s="dec">Decoder odds</span>→<span data-s="drop">Drop</span>→<span data-s="app">Append</span>↺</div>
+</div>
+<div id="rbox" hidden>
+<div class="q">Sam has 3 apples, buys 2 more, then eats 1. How many apples now?</div>
+<div class="pad" id="pad"></div>
+</div>
+<div class="readout" id="readout" aria-live="polite"></div>
+<div class="boardbox">
+<div class="fig" id="fig"><canvas id="cv" aria-hidden="true"></canvas></div>
+<div class="slots" id="slots"></div>
+</div>
+<div class="ctrls" id="ctrls"></div>
+<div class="res" id="res" aria-live="polite"></div>
+</div>
+<div class="nav"><button class="ghost" id="back">← Back</button><button class="go" id="next">Next</button></div>
+</div></main>
+
+<section class="recap" id="recap" hidden><div class="wrap">
+<h2>What maps to what</h2>
+<table><thead><tr><th>On the board</th><th>In a language model</th></tr></thead><tbody>
+<tr><td>A slot</td><td>One candidate next token: a word, a word piece, punctuation or another unit.</td></tr>
+<tr><td>Peg lean</td><td>The final odds after decoding. The model's raw scores (logits) come before that step.</td></tr>
+<tr><td>One ball</td><td>One sampling step, which picks one token. Greedy mode picks the top token without chance.</td></tr>
+<tr><td>Drop, append, repeat</td><td>Autoregressive generation: each token becomes context for the next.</td></tr>
+<tr><td>Many balls</td><td>An estimate of the odds, which gets closer to them the more you drop.</td></tr>
+<tr><td>Temperature</td><td>Rescales scores before they become odds: lower sharpens, higher flattens.</td></tr>
+<tr><td>Walls</td><td>Top-k and top-p filtering, followed by rescaling to 100%.</td></tr>
+<tr><td>Hidden context</td><td>Instructions and earlier text, which change every score.</td></tr>
+<tr><td>Branches</td><td>Same prefix, different rolls, different text. Early differences grow.</td></tr>
+<tr><td>Scratchpad drops</td><td>One use of extra computation at answer time: steps, repeat attempts or checks.</td></tr>
+</tbody></table>
+<h2 style="margin-top:36px">Where the analogy bends</h2>
+<ul>
+<li>Nothing bounces inside a real model. It scores every token at once and the decoder makes one draw; these pegs are worked out backward from those odds.</li>
+<li>This toy shows 8 candidates that change each step. A real model scores the same full vocabulary every time.</li>
+<li>The toy model is a few hand-written rules. Real models learn billions of parameters, and some systems also retrieve documents or call tools.</li>
+<li>The reasoning lesson uses hand-set odds to show trade-offs. It is not evidence about any real model.</li>
+</ul>
+</div></section>
+
+<script>
+{
+const R=7,S=8,CENTER=[3,4,2,5,1,6,0,7],$=id=>document.getElementById(id);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const wait=ms=>new Promise(r=>setTimeout(r,reduce?0:ms));
+const pct=v=>v>0&&v<.1?(v*100).toFixed(1)+'%':Math.round(v*100)+'%';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const C=(n,k)=>{if(k<0||k>n)return 0;let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return r};
+const sum=a=>a.reduce((x,y)=>x+y,0);
+
+/* ---------- toy language model: context -> 8 candidate scores ---------- */
+const D=[['the',3],['a',2.4],['my',2],['this',1.6],['some',1.4],['your',1.2],['every',1],['one',.8]];
+const N=[['cat',2.6],['dog',2.4],['robot',2.2],['model',2],['wizard',1.6],['server',1.4],['moon',1.2],['toaster',1]];
+const V=[['sat',1.5],['ran',1.5],['slept',1.4],['dreamed',1.2],['laughed',1.2],['crashed',1],['sang',1],['predicted',.8]];
+const A=[['.',2.2],['on',2],['quietly',1.4],['and',1.4],['away',1.3],['under',1.2],['again',1.2],['loudly',1]];
+const E=[['.',3.2],['and',2],['today',1.2],['tonight',1],['forever',1],['outside',.9],['too',.8],['again',.6]];
+const E2=[['.',4],['and',1.6],['again',.4],['quietly',.3],['too',.3],['today',.2],['forever',.2],['outside',.2]];
+const START=[['the',3],['once',2.4],['my',2],['a',1.8],['yesterday',1.2],['suddenly',1.1],['every',1],['robots',.6]];
+const BOOST={cat:{sat:2.5,slept:1.5},dog:{ran:2.5,laughed:.6},robot:{crashed:1.5,predicted:1},wizard:{sang:2,dreamed:1.5},model:{predicted:3,crashed:1},toaster:{crashed:2.5,sang:.5},server:{crashed:3.5},moon:{sang:1,slept:1.5},robots:{crashed:1,predicted:1.5},
+ sat:{on:2.5},ran:{away:2.5},slept:{quietly:1.5,under:1},crashed:{again:1.5,loudly:1},sang:{loudly:2},predicted:{'.':1,again:.5},on:{the:1},under:{the:1}};
+const T2={'upon a':[['time',5],...N.slice(0,7)],'once upon':[['a',4.5],['the',1.6],['my',.8],['one',.6],['this',.6],['some',.5],['every',.4],['your',.3]]};
+const T1={'.':START,once:[['upon',4.5],['more',1.2],['again',1],['the',1],['a',.6],['my',.6],['every',.4],['robots',.3]],
+ time:[['the',2.2],['a',1.4],['my',1],['suddenly',1],['robots',.6],['one',.6],['some',.5],['.',.2]],upon:T2['once upon'],robots:V,more:E2};
+const SETS=[['none','No instructions',''],['fairy','Bedtime story','Tell my daughter a fairy tale.'],['tech','On-call log','Write up last night’s incident.'],['pets','Pet diary','Describe my pets’ day.']];
+const TOP={fairy:['once','upon','time','wizard','moon','dreamed','sang','forever','tonight'],tech:['server','model','robot','robots','crashed','predicted','again','loudly','suddenly','yesterday'],pets:['cat','dog','sat','ran','slept','laughed','away','outside','under']};
+const tokTopic={};for(const k in TOP)TOP[k].forEach(w=>tokTopic[w]=k);
+const has=(L,w)=>L.some(x=>x[0]==w);
+function logits(ctx,set){
+ const two=ctx.slice(-2).join(' '),l=ctx[ctx.length-1]||'.';let base;
+ if(T2[two])base=T2[two];else if(T1[l])base=T1[l];
+ else if(has(D,l))base=N;else if(has(N,l))base=V;else if(has(V,l))base=A;
+ else if(['on','under','and','suddenly','yesterday'].includes(l))base=D;
+ else if(['quietly','away','loudly','again'].includes(l))base=E;else base=E2;
+ const b=BOOST[l]||{},mem={};ctx.forEach(x=>{const tp=tokTopic[x];if(tp)mem[tp]=(mem[tp]||0)+1});
+ return base.map(([t,v])=>{let x=v+(b[t]||0);const tp=tokTopic[t];if(tp){if(tp==set)x+=2.2;x+=Math.min(1.8,.6*(mem[tp]||0))}return[t,x]});
+}
+
+/* ---------- decoder: scores + settings -> odds (rank order) ---------- */
+function norm(s){const z=sum(s.map(x=>x.prob));if(z>0)s.forEach(x=>x.prob/=z)}
+function decode(list,o){
+ const s=list.map(([tok,score],i)=>({tok,score,i})).sort((a,b)=>b.score-a.score||a.i-b.i);
+ if(o.greedy){s.forEach((x,j)=>x.prob=j?0:1);return s}
+ const m=s[0].score;s.forEach(x=>x.prob=Math.exp((x.score-m)/o.T));norm(s);
+ s.forEach((x,j)=>{if(j>=o.k)x.prob=0});norm(s);
+ if(o.p<1){let c=0;s.forEach((x,j)=>{const keep=j==0||c<o.p-1e-9;c+=x.prob;if(!keep)x.prob=0});norm(s)}
+ return s;
+}
+const entropy=ps=>-sum(ps.filter(p=>p>0).map(p=>p*Math.log2(p)));
+
+/* ---------- Plinko board: odds -> peg leans, paths, drawing ---------- */
+function pegOdds(p){const pr=[];for(let r=0;r<R;r++){pr[r]=[];for(let k=0;k<=r;k++){let n=0,d=0;
+ for(let t=0;t<S;t++){const w=p[t]*C(r,k)*C(R-r,t-k)/C(R,t);d+=w;n+=w*(t-k)/(R-r)}pr[r][k]=d>0?n/d:.5}}return pr}
+class Board{
+ constructor(fig,cv){Object.assign(this,{fig,cv,cx:cv.getContext('2d'),items:[],pr:null,show:null,balls:[],counts:new Array(S).fill(0),hit:-1,key:0,raf:0,onChange:null});
+  new ResizeObserver(()=>{this.size();this.kick()}).observe(fig);this.size()}
+ size(){const W=this.fig.clientWidth;this.W=W;this.sx=W/S;this.top=this.sx*.6;this.dy=this.sx*.72;this.H=this.top+(R-1)*this.dy+this.sx*1.6;
+  this.fig.style.height=this.H+'px';this.dpr=devicePixelRatio||1;this.cv.width=Math.round(W*this.dpr);this.cv.height=Math.round(this.H*this.dpr)}
+ set(items){this.items=items;this.pr=pegOdds(items.map(x=>x.prob));if(!this.show)this.show=this.pr.map(a=>a.slice());
+  this.balls=this.balls.filter(b=>b.gen);this.counts.fill(0);this.hit=-1;this.key++;this.kick()}
+ path(){const ks=[0];let k=0;for(let r=0;r<R;r++){if(Math.random()<this.pr[r][k])k++;ks.push(k)}return ks}
+ drop(){return new Promise(res=>{const ks=this.path();this.hit=-1;this.balls.push({ks,u:0,gen:true,item:this.items[ks[R]],res});this.kick()})}
+ batch(n,anim){if(anim)for(let i=0;i<n;i++)this.balls.push({ks:this.path(),u:-i*.25,gen:false,key:this.key});
+  else{for(let i=0;i<n;i++)this.counts[this.path()[R]]++;this.onChange&&this.onChange()}this.kick()}
+ kick(){if(!this.raf){this.last=performance.now();this.raf=requestAnimationFrame(t=>this.frame(t))}}
+ frame(now){this.raf=0;const dt=Math.min(50,now-this.last);this.last=now;let moving=false;
+  if(this.show)for(let r=0;r<R;r++)for(let k=0;k<=r;k++){const d=this.pr[r][k]-this.show[r][k];if(Math.abs(d)>.002){this.show[r][k]+=d*(reduce?1:Math.min(1,dt/180));moving=true}else this.show[r][k]=this.pr[r][k]}
+  let landed=false;
+  for(const b of this.balls){b.u+=dt/(reduce?25:b.gen?150:85);if(b.u>=R+2){b.done=true;landed=true;
+   if(b.gen){this.hit=b.ks[R];b.res(b.item)}else if(b.key==this.key)this.counts[b.ks[R]]++}}
+  this.balls=this.balls.filter(b=>!b.done);if(landed&&this.onChange)this.onChange();
+  this.draw();if(moving||this.balls.length)this.raf=requestAnimationFrame(t=>this.frame(t))}
+ px(r,k){return this.W/2+(k-r/2)*this.sx}
+ pt(b,i){const{sx,W,top,dy,H}=this,ks=b.ks;if(i<=0)return[W/2,top-sx*.55];if(i<=R)return[this.px(i-1,ks[i-1]),top+(i-1)*dy-sx*.17];
+  const x=W/2+(ks[R]-3.5)*sx;return i==R+1?[x,top+(R-1)*dy+sx*.6]:[x,H-sx*.18]}
+ draw(){const{cx,W,H,sx,top,dy}=this;if(!W||!this.show)return;
+  const peg=getComputedStyle(document.documentElement).getPropertyValue('--peg').trim()||'#3a2c30',gold='#ffc21a',blue='#2f6bff';
+  cx.setTransform(this.dpr,0,0,this.dpr,0,0);cx.clearRect(0,0,W,H);
+  const sTop=top+(R-1)*dy+sx*.35,area=H-sTop-6,tot=sum(this.counts);
+  const maxv=tot?Math.max(...this.counts,...this.items.map(x=>x.prob*tot)):1;
+  for(let i=0;i<S;i++){const x=i*sx,it=this.items[i];if(!it)continue;
+   if(it.prob==0){cx.fillStyle='#d7261e22';cx.fillRect(x,sTop,sx,H-sTop);cx.strokeStyle='#d7261e66';cx.lineWidth=2;
+    for(let y=sTop;y<H;y+=10){cx.beginPath();cx.moveTo(x,y);cx.lineTo(x+sx,y+sx*.5);cx.stroke()}continue}
+   if(i==this.hit){cx.fillStyle=gold+'66';cx.fillRect(x,sTop,sx,H-sTop)}
+   if(tot){const h=area*this.counts[i]/maxv;cx.fillStyle=blue+'55';cx.fillRect(x+sx*.18,H-h,sx*.64,h);
+    const ey=H-area*it.prob*tot/maxv;cx.fillStyle=peg;cx.fillRect(x+sx*.1,ey-1.5,sx*.8,3)}}
+  cx.strokeStyle=peg;cx.globalAlpha=.35;cx.lineWidth=2;for(let i=1;i<S;i++){cx.beginPath();cx.moveTo(i*sx,sTop);cx.lineTo(i*sx,H);cx.stroke()}cx.globalAlpha=1;
+  for(let r=0;r<R;r++)for(let k=0;k<=r;k++){const x=this.px(r,k),y=top+r*dy,lean=this.show[r][k]-.5,s=Math.min(1,Math.abs(lean)*2.2);
+   cx.save();cx.translate(x,y);cx.rotate(lean*1.6);cx.fillStyle=s>.25?gold:peg;cx.globalAlpha=.35+.65*Math.max(s,.4);
+   cx.beginPath();cx.roundRect(-sx*.26,-sx*.035,sx*.52,sx*.07,sx*.035);cx.fill();cx.restore();cx.globalAlpha=1;
+   cx.fillStyle=peg;cx.beginPath();cx.arc(x,y,sx*.09,0,7);cx.fill();if(s>.25){cx.fillStyle=gold;cx.beginPath();cx.arc(x,y,sx*.045,0,7);cx.fill()}}
+  for(const b of this.balls){if(b.u<0)continue;const i=Math.floor(b.u),u=b.u-i,a=this.pt(b,i),c=this.pt(b,i+1),hop=i<=R?sx*.28:0;
+   const x=a[0]+(c[0]-a[0])*u,y=a[1]+(c[1]-a[1])*u*u-hop*Math.sin(Math.PI*u)*(1-u);
+   cx.fillStyle=blue;cx.beginPath();cx.arc(x,y,b.gen?sx*.13:sx*.08,0,7);cx.fill()}}
+}
+
+/* ---------- lessons ---------- */
+const LESSONS=[
+{rail:'Drop',t:'One ball, one token',body:'Every possible next token gets a slot. The model has read the prompt, “The”, and given each candidate a score; those scores lean the pegs. Drop a ball: wherever it lands is the next token.',
+ try:'Drop three balls. Do you get the same token every time?',note:'<b>Simplified:</b> here every slot is a whole word. Real tokens are often word pieces (“un”, “believ”, “able”) or punctuation, and a real model has tens of thousands of slots or more.'},
+{rail:'Odds',t:'Leaning pegs are odds',body:'Each peg leans just enough that the ball reaches each slot with exactly the odds shown. One ball tells you little. Hundreds show the pattern, and the more you drop, the closer the blue bars get to the marks.',
+ try:'Drop 200, then 10,000. Then turn on Plain pegs to see what a board without leaning pegs does.',note:'<b>Why lean at all?</b> A plain board piles balls in the middle: 1, 7, 21, 35, 35, 21, 7, 1 out of 128. The pegs are a picture of the odds, not the model’s insides.'},
+{rail:'Loop',t:'Drop, append, repeat',body:'Now each landed token is added to the text, and the model scores the candidates again with the longer context. The board re-tilts before every drop. That loop is how text is generated, one token at a time.',
+ try:'Keep dropping, or tap Write a sentence, until you reach a full stop.',note:'<b>Two different things:</b> Drop next token adds to the text. Drop 200 only measures the odds at this exact point and never changes the text.'},
+{rail:'Temperature',t:'Temperature',body:'The model outputs scores, not odds. The decoder turns scores into odds, and temperature controls how: a low temperature sharpens toward the top score, a high one flattens the field. Greedy skips chance and always takes the top slot.',
+ try:'Set temperature to 0.3 or lower, then to 2.0 or higher. Watch the pegs and the uncertainty readout.',note:'<b>Uncertainty</b> (entropy) measures how spread out the odds are, not whether a token is true. Eight equal slots is 3 bits; one certain slot is 0.'},
+{rail:'Filters',t:'Boarding up slots',body:'Filters remove long shots before the drop. Top-k keeps the k highest-scoring slots. Top-p keeps the smallest group of top slots whose odds add up to at least p. What’s left is rescaled to 100%.',
+ try:'Set top-p to 0.5, or top-k to 3, and see which slots get walled off.',note:'<b>Order here:</b> temperature, then odds, then top-k, then top-p, rescaling after each. Libraries differ. Filters cut unlikely tokens, and sometimes that includes the right one.'},
+{rail:'Context',t:'Context tilts everything',body:'The model scores the next token from everything in its context: hidden instructions, the prompt and every token so far. Change the instructions and the very same text gets different odds.',
+ try:'Switch between Bedtime story and On-call log, and read the + and − points under each slot.',note:'<b>Toy mechanism:</b> this model adds hand-written topic bonuses, including for topics mentioned earlier. Real models learn how to weigh their context (attention); nothing is hand-written.'},
+{rail:'Branch',t:'Rewind and branch',body:'Every token was one roll. Tap any token you generated to rewind to just before it and roll again. Your old version stays as Branch A, so you can see how one different bounce changes everything after it.',
+ try:'Rewind to an early token and generate a new ending.',note:'<b>The small %</b> under each token is the odds it had when it was picked. A sentence is a chain of rolls, and early ones steer the rest.'},
+{rail:'Reasoning',t:'Spending extra drops to think',body:'Asked a question, a model can answer at once, or spend extra drops first: writing steps, trying several times, or checking its work. Written steps become context for the answer, so they can help, or carry a mistake forward.',
+ try:'Tap Compare all four. Then switch scenario: does the same strategy always win?',note:'<b>Simulated:</b> these odds are set by hand to show trade-offs, not measured from a real model. Drops and checks are toy counts, not tokens, time or money. Temperature 1, no filters.'},
+{rail:'Recap',t:'Recap and free play',body:'Everything is unlocked. The whole loop: context → model scores → decoder odds → one drop → append → repeat. Context steers the scores, decoder settings shape the odds, and every token is one roll that the rest of the text builds on.',
+ try:null,note:'The summary table and the limits of the analogy are below.'}];
+
+const st={L:1,maxL:1,done:{},prompt:['the'],gen:[],set:'none',T:1,greedy:false,k:8,p:1,plain:false,ghost:null,branch:null,busy:false,auto:false,
+ drops:0,batched:false,sentence:false,tLo:false,tHi:false,filtered:false,switched:false,branched:false,pendingBranch:false,compared:false,landed:null,capped:false};
+try{const s=JSON.parse(localStorage.getItem('plinko-lessons')||'{}');if(s.maxL)Object.assign(st,{L:s.L,maxL:s.maxL,done:s.done||{}})}catch(e){}
+const save=()=>{try{localStorage.setItem('plinko-lessons',JSON.stringify({L:st.L,maxL:st.maxL,done:st.done}))}catch(e){}};
+const board=new Board($('fig'),$('cv'));
+let items=[],layout=null,mode='gen';
+const ctx=()=>st.prompt.concat(st.gen.map(g=>g.tok));
+const met=L=>[0,st.drops>=3,st.batched,st.sentence,st.tLo&&st.tHi,st.filtered,st.switched,st.branched,st.compared,false][L];
+
+function place(dist){const key=dist.map(x=>x.tok).sort().join('|');
+ if(!layout||layout.key!=key){layout={key,toks:new Array(S)};dist.forEach((x,j)=>layout.toks[CENTER[j]]=x.tok)}
+ return layout.toks.map(t=>dist.find(x=>x.tok==t))}
+function recompute(keepGhost){if(!keepGhost)st.ghost=null;
+ const dist=decode(logits(ctx(),st.set),{T:st.T,greedy:st.greedy,k:st.k,p:st.p});
+ items=place(dist).map(x=>({label:x.tok,prob:x.prob,score:x.score}));
+ if(st.plain)items=items.map((x,j)=>({...x,prob:C(R,j)/128}));
+ board.set(items);renderSlots();renderText();readout()}
+board.onChange=()=>{renderSlots();if(mode=='gen')readout()};
+
+function renderSlots(){const L=st.L,tot=sum(board.counts);
+ $('slots').classList.toggle('thin',mode=='reason');
+ $('slots').innerHTML=board.items.map((x,i)=>{let h=`<b>${esc(x.label)}</b>`;
+  if(mode=='reason'||L>=2)h+=`<span>${pct(x.prob)}</span>`;
+  if(mode=='gen'){
+   if(tot)h+=`<i>seen ${pct(board.counts[i]/tot)}</i>`;
+   else if(st.ghost){const d=Math.round((x.prob-(st.ghost[x.label]||0))*100);h+=`<i class="${d>0?'up':d<0?'dn':''}">${d>0?'+':d<0?'−':'±'}${Math.abs(d)} pts</i>`}
+   else if(L>=4&&!st.plain)h+=`<i>score ${x.score.toFixed(1)}</i>`}
+  return `<div class="slot${x.prob==0?' off':''}${i==board.hit?' hit':''}">${h}</div>`}).join('')}
+const cap=(w,first)=>first&&w!='.'?w[0].toUpperCase()+w.slice(1):w;
+function renderText(){const L=st.L;let h='';
+ if(L>=6){const s=SETS.find(x=>x[0]==st.set);h+=`<div class="cl"><span class="tag">Hidden instructions</span>${s[2]?esc(s[2]):'<span style="opacity:.6">none</span>'}</div>`}
+ h+='<div class="cl"><span class="tag">'+(L>=3?'Text (prompt outlined, generated filled)':'Prompt')+'</span>';
+ let first=true;st.prompt.forEach(w=>{h+=`<span class="w pr">${esc(cap(w,first))}</span>`;first=w=='.'});
+ st.gen.forEach((g,i)=>{const t=esc(cap(g.tok,first)),nw=i==st.gen.length-1?' new':'';first=g.tok=='.';
+  h+=L>=7&&mode=='gen'?`<button class="w${nw}" data-i="${i}" aria-label="Rewind to before ${t}">${t}<small>${pct(g.p)}</small></button>`:`<span class="w${nw}">${t}</span>`});
+ h+='<span class="cur"></span></div>';
+ if(st.branch){let f=true;h+='<div class="cl"><span class="tag">Branch A (your earlier version)</span>'+
+  st.branch.toks.map((w,i)=>{const s=`<span class="w old${i==st.branch.at?' div':''}">${esc(cap(w,f))}</span>`;f=w=='.';return s}).join('')+'</div>'}
+ $('ctxp').innerHTML=h}
+function readout(){const L=st.L,tot=sum(board.counts);let s='';
+ if(tot)s=`${tot.toLocaleString()} drops at this exact point. Text unchanged.`;
+ else if(st.plain)s='Plain pegs: odds come from the board’s shape, not the model.';
+ else if(L<=2&&st.landed)s=`Landed on “${st.landed}”.${L==1?` Drops so far: ${st.drops}.`:''}`;
+ else if(L>=4){const H=entropy(board.items.map(x=>x.prob));s=`Uncertainty ${H.toFixed(2)} bits ≈ ${(2**H).toFixed(1)} equally likely choices`+(L>=5?` · ${board.items.filter(x=>x.prob>0).length} slots open`:'')}
+ else if(L==3)s=st.capped?'Stopped at the length limit.':'';
+ $('readout').textContent=s}
+function stage(s){$('loop').querySelectorAll('span').forEach(x=>x.classList.toggle('on',x.dataset.s==s))}
+
+/* ---------- controls ---------- */
+function controls(){const L=st.L;let h='';
+ if(mode=='reason'){$('ctrls').innerHTML=rControls();return}
+ h+='<div class="btns">';
+ h+=`<button class="go" data-a="drop">${L>=3?'Drop next token':'Drop a ball'}</button>`;
+ if(L>=3)h+=`<button data-a="auto">${st.auto?'Stop':'Write a sentence'}</button><button class="ghost" data-a="undo">Undo</button><button class="ghost" data-a="restart">Start over</button>`;
+ h+='</div>';
+ if(L>=2)h+=`<div class="btns"><button data-a="b200">Drop 200</button><button data-a="b10k">10,000 instantly</button>${L==2||L==9?`<button class="chip" data-a="plain" aria-pressed="${st.plain}">Plain pegs</button>`:''}</div>`;
+ if(L>=4){h+='<div class="sl">';
+  h+=`<div><label for="temp">Temperature <output>${st.greedy?'greedy':st.T.toFixed(1)}</output></label><input type="range" id="temp" min="0.1" max="2.5" step="0.1" value="${st.T}"${st.greedy?' disabled':''}></div>`;
+  if(L>=5)h+=`<div><label for="topk">Top-k <output>${st.k}</output></label><input type="range" id="topk" min="1" max="8" step="1" value="${st.k}"></div><div><label for="topp">Top-p <output>${st.p.toFixed(2)}</output></label><input type="range" id="topp" min="0.1" max="1" step="0.05" value="${st.p}"></div>`;
+  h+=`<div class="grp"><button class="chip" data-a="greedy" aria-pressed="${st.greedy}">Greedy (no chance)</button></div></div>`}
+ if(L>=6)h+='<div class="grp"><span>Hidden instructions</span>'+SETS.map(([k,l])=>`<button class="chip" data-a="set" data-s="${k}" aria-pressed="${k==st.set}">${l}</button>`).join('')+'</div>';
+ $('ctrls').innerHTML=h;ui()}
+function ui(){const lock=st.busy||st.auto||rs.running;
+ $('ctrls').querySelectorAll('button,input').forEach(b=>{b.disabled=lock&&!(st.auto&&b.dataset.a=='auto')||(b.id=='temp'&&st.greedy)});
+ $('ctxp').querySelectorAll('button').forEach(b=>b.disabled=lock);
+ $('rail').querySelectorAll('button').forEach((b,i)=>b.disabled=lock||i+1>st.maxL);$('back').disabled=lock||st.L==1;$('next').disabled=lock}
+
+async function step(){st.busy=true;ui();
+ if(!reduce&&!st.auto){for(const s of['ctx','model','dec']){stage(s);await wait(220)}}
+ stage('drop');const it=await board.drop();
+ st.gen.push({tok:it.label,p:it.prob});stage('app');
+ if(it.label=='.')st.sentence=true;if(st.pendingBranch){st.branched=true;st.pendingBranch=false}
+ await wait(st.auto?250:400);recompute();stage('');st.busy=false;progress();ui()}
+async function act(a,el){
+ if(a=='auto'){if(st.auto){st.auto=false;controls();return}st.auto=true;st.capped=false;controls();
+  while(st.auto){if(st.gen.length>=40){st.capped=true;break}await step();if(st.gen[st.gen.length-1]?.tok=='.')break}
+  st.auto=false;controls();readout();return}
+ if(st.busy||st.auto)return;
+ if(a=='drop'){if(st.L<=2){st.busy=true;ui();const it=await board.drop();st.landed=it.label;st.drops++;st.busy=false;renderSlots();readout();progress();ui()}else await step()}
+ else if(a=='undo'){st.gen.pop();recompute()}
+ else if(a=='restart'){st.gen=[];st.branch=null;st.pendingBranch=false;recompute()}
+ else if(a=='b200'){board.set(items);board.batch(200,true);st.batched=true;progress()}
+ else if(a=='b10k'){board.set(items);board.batch(10000,false);st.batched=true;progress()}
+ else if(a=='plain'){st.plain=!st.plain;recompute();controls()}
+ else if(a=='greedy'){st.greedy=!st.greedy;if(st.greedy)st.tLo=true;recompute();controls();progress()}
+ else if(a=='set'){const s=el.dataset.s;if(s==st.set)return;st.ghost=Object.fromEntries(board.items.map(x=>[x.label,x.prob]));st.set=s;st.switched=true;recompute(true);controls();progress()}}
+$('ctrls').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)(mode=='reason'?ract:act)(b.dataset.a,b)});
+$('ctrls').addEventListener('input',e=>{const t=e.target;if(st.busy||st.auto)return;
+ if(t.id=='temp'){st.T=+t.value;if(st.T<=.3)st.tLo=true;if(st.T>=2)st.tHi=true}
+ else if(t.id=='topk'){st.k=+t.value;st.filtered=true}else if(t.id=='topp'){st.p=+t.value;st.filtered=true}else return;
+ t.previousElementSibling.querySelector('output').textContent=t.id=='topk'?st.k:t.id=='topp'?st.p.toFixed(2):st.T.toFixed(1);recompute();progress()});
+$('ctxp').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b||st.busy||st.auto)return;const i=+b.dataset.i;
+ st.branch={toks:st.gen.map(g=>g.tok),at:i};st.gen=st.gen.slice(0,i);st.pendingBranch=true;recompute();ui()});
+
+/* ---------- reasoning lab ---------- */
+const SCEN={A:{name:'Easy steps',desc:'Each step is easy, but a quick guess is pulled toward the tempting 5. Voting barely helps, because 5 is also the most common guess.',direct:[.1,.3,.6,.8,2.2,2.6,1.2,.2],noise:0,slip:0},
+ B:{name:'Strong guess, shaky steps',desc:'The direct answer is usually right, but written steps often slip and drag the answer with them.',direct:[.1,.3,.6,.8,3.6,2,1,.2],noise:1.4,slip:0},
+ C:{name:'A common slip',desc:'Steps often write 3+2=6. Plain steps carry that forward; an exact checker catches it.',direct:[.1,.3,.6,.8,2.5,2.2,1.2,.2],noise:0,slip:2.2}};
+const STRATS=[['direct','Answer directly'],['steps','Step by step'],['vote','Vote of 5'],['check','Steps + check']];
+const rs={strat:'steps',scen:'A',chk:'calc',pad:[],running:false,lastP:0,ans:null};
+const noisy=(l,sc)=>l.map(x=>x[3]?x:[x[0],x[1]+sc.noise,x[2],x[3]]);
+const step1=sc=>noisy([['3+2=5',3.2,5,true],['has 5',1.6,5,true],['3+2=6',.4+sc.slip,6,false],['3×2=6',.3,6,false],['3−2=1',.3,1,false],['3+1=4',.2,4,false],['2+2=4',.2,4,false],['3+3=6',.2,6,false]],sc);
+const step2=(v,sc)=>noisy([[`${v}−1=${v-1}`,3.4,v-1,true],[`ate 1 → ${v-1}`,1.5,v-1,true],[`still ${v}`,.6,v,false],[`${v}+1=${v+1}`,.4,v+1,false],[`${v}−2=${v-2}`,.3,v-2,false],[`${v}−1=${v}`,.2,v,false],[`${v}−1=${v-2}`,.2,v-2,false],v!=5?['recheck: 4',.6,4,true]:[`${v}+0=${v}`,.1,v,false]],sc);
+const answers=(f,sc)=>sc.direct.map((l,i)=>[String(i),l+(i===f?3.5:0),i,i===4]);
+function odds(list){const m=Math.max(...list.map(x=>x[1])),ex=list.map(x=>Math.exp(x[1]-m)),z=sum(ex);return ex.map(e=>e/z)}
+function pick(list){const p=odds(list);let r=Math.random();for(let i=0;i<list.length;i++){r-=p[i];if(r<=0)return list[i]}return list[list.length-1]}
+function boardItems(list,natural){const p=odds(list),its=list.map((x,i)=>({label:x[0],prob:p[i],data:x}));
+ if(natural)return its;const s=its.map((x,i)=>[x,i]).sort((a,b)=>b[0].prob-a[0].prob||a[1]-b[1]),out=new Array(S);s.forEach(([x],j)=>out[CENTER[j]]=x);return out}
+async function animSample(list,label,natural){board.set(boardItems(list,natural));renderSlots();$('readout').textContent=label;await wait(450);
+ const it=await board.drop();renderSlots();rs.lastP=it.prob;await wait(350);return it.data}
+// one strategy, shared by the animated run and the instant trials
+async function runStrategy(strat,sc,chk,sample,log){let drops=0,checks=0;
+ const draw=(l,lbl,nat)=>{drops++;return sample(l,lbl,nat)};
+ const thought=async(make,lbl)=>{let x;for(let a=0;a<3;a++){x=await draw(make(),lbl+(a?' (retry)':''),false);
+   if(strat!='check'){log({k:'t',s:x[0]});return x}checks++;
+   const flagged=chk=='calc'?!x[3]:(x[3]?Math.random()<.1:Math.random()<.6);
+   if(!flagged){log({k:'t',s:x[0]+' ✓'});return x}log({k:'x',s:x[0]})}
+  log({k:'t',s:x[0]+' (kept)'});return x};
+ let ans;
+ if(strat=='direct')ans=(await draw(answers(null,sc),'Answer board, tilted only by the question',true))[2];
+ else if(strat=='vote'){const v=[];for(let i=0;i<5;i++){const a=await draw(answers(null,sc),`Independent attempt ${i+1} of 5`,true);v.push(a[2]);log({k:'t',s:'guess '+a[0]})}
+  const c={};v.forEach(x=>c[x]=(c[x]||0)+1);ans=v[0];v.forEach(x=>{if(c[x]>c[ans])ans=x})}
+ else{const a=await thought(()=>step1(sc),'Thought 1: the first step');const b=await thought(()=>step2(a[2],sc),'Thought 2: tilted by thought 1');
+  ans=(await draw(answers(b[2],sc),'Answer board, tilted by the scratchpad',true))[2]}
+ return{ans,ok:ans===4,drops,checks}}
+function renderPad(){const t=rs.pad.map(e=>`<span class="t${e.k=='x'?' rej':''}">${esc(e.s)}</span>`).join('');
+ const lbl=rs.strat=='direct'?'No scratchpad: straight to the answer':rs.strat=='vote'?'Five separate attempts (simulated)':'Scratchpad (simulated steps)';
+ $('pad').innerHTML=`<span class="tag">${lbl}</span><div class="cl">${t||'<span style="opacity:.6">empty</span>'}${rs.ans!=null?`<span class="a">Answer: ${rs.ans}</span>`:''}</div>`}
+function rIdle(){rs.pad=[];rs.ans=null;const sc=SCEN[rs.scen];
+ if(rs.strat=='direct'||rs.strat=='vote')board.set(boardItems(answers(null,sc),true));else board.set(boardItems(step1(sc),false));
+ renderSlots();renderPad();$('readout').textContent=rs.strat=='direct'||rs.strat=='vote'?'Answer board, tilted only by the question':'Thought 1: the first step'}
+function rControls(){const chip=(a,k,l,on)=>`<button class="chip" data-a="${a}" data-v="${k}" aria-pressed="${on}">${l}</button>`;
+ return `<div class="grp"><span>Strategy</span>${STRATS.map(([k,l])=>chip('strat',k,l,k==rs.strat)).join('')}</div>`+
+ (rs.strat=='check'?`<div class="grp"><span>Checker</span>${chip('chk','calc','Exact calculator',rs.chk=='calc')}${chip('chk','model','Model checks itself',rs.chk=='model')}</div>`:'')+
+ `<div class="grp"><span>Scenario (hand-set odds)</span>${Object.entries(SCEN).map(([k,s])=>chip('scen',k,s.name,k==rs.scen)).join('')}</div>`+
+ `<p class="small" style="color:#ffd9d4;margin:0 0 4px!important">${SCEN[rs.scen].desc}${rs.strat=='check'&&rs.chk=='model'?' The self-check misses 40% of slips and wrongly rejects 10% of good steps.':''}</p>`+
+ `<div class="btns"><button class="go" data-a="ask">Ask once (watch)</button><button data-a="cmp">Compare all four (200 trials each)</button></div>`}
+async function ract(a,el){if(rs.running)return;
+ if(a=='strat'||a=='scen'||a=='chk'){rs[a]=el.dataset.v;$('res').textContent='';controls();ui();rIdle();return}
+ if(a=='ask'){rs.running=true;ui();rIdle();
+  const r=await runStrategy(rs.strat,SCEN[rs.scen],rs.chk,animSample,e=>{rs.pad.push(e);renderPad()});
+  rs.ans=r.ans;renderPad();rs.running=false;ui();
+  let m=`${r.ok?'✓ Correct':'✗ Wrong'}: answered ${r.ans}, using ${r.drops} drop${r.drops>1?'s':''}${r.checks?` and ${r.checks} check${r.checks>1?'s':''}`:''}.`;
+  if(!r.ok&&rs.strat!='vote'&&rs.lastP>.5)m+=` Its board still gave ${r.ans} ${pct(rs.lastP)} odds: high odds after a bad step are not confidence in the truth.`;
+  if(rs.strat=='vote')m+=' The most common of the five guesses wins; ties go to the earliest.';
+  $('res').textContent=m;return}
+ if(a=='cmp'){rs.running=true;ui();const sc=SCEN[rs.scen],rows=[];
+  for(const[k,l]of STRATS){let ok=0,d=0,c=0;for(let i=0;i<200;i++){const r=await runStrategy(k,sc,rs.chk,list=>pick(list),()=>{});ok+=r.ok;d+=r.drops;c+=r.checks}rows.push([l,ok/200,d/200,c/200])}
+  $('res').innerHTML=`<table class="rt"><thead><tr><th>${esc(sc.name)}</th><th>Correct</th><th>Drops</th><th>Checks</th></tr></thead><tbody>`+
+   rows.map(([l,a,d,c])=>`<tr><td>${l}<span class="bar" style="width:${a*100}%"></span></td><td>${pct(a)}</td><td>${d.toFixed(1)}</td><td>${c.toFixed(1)}</td></tr>`).join('')+
+   `</tbody></table><p class="small" style="color:#ffd9d4">Drops and checks are averages per question.${rs.chk=='model'?' Checker: model checks itself.':''} Simulated with hand-set odds.</p>`;
+  st.compared=true;rs.running=false;progress();ui()}}
+
+/* ---------- lesson flow ---------- */
+function renderCard(){const L=st.L,ls=LESSONS[L-1],m=met(L)||st.done[L];
+ $('card').innerHTML=`<div class="lnum">Lesson ${L} of ${LESSONS.length}</div><h2>${ls.t}</h2><p>${ls.body}</p>`+
+  (ls.try?`<div class="try${m?' met':''}"><span class="ck" aria-hidden="true">${m?'✓':''}</span><span>${m?'Done: ':'Try: '}${ls.try}</span></div>`:'')+
+  (ls.note?`<p class="small">${ls.note}</p>`:'');
+ $('rail').innerHTML=LESSONS.map((x,i)=>`<button data-l="${i+1}"${i+1==L?' aria-current="step"':''} class="${st.done[i+1]?'done':''}">${i+1} ${x.rail}</button>`).join('');
+ const nx=LESSONS[L];$('next').hidden=!nx;if(nx){$('next').textContent=`Next: ${nx.rail} →`;$('next').className=m?'go':'ghost'}}
+function progress(){const L=st.L;if(met(L)&&!st.done[L]){st.done[L]=true;save();renderCard();ui()}}
+function enter(L){if(st.busy||st.auto||rs.running)return;const from=st.L;st.L=L;st.maxL=Math.max(st.maxL,L);
+ if(L<4||L==6||L==7){st.T=1;st.greedy=false}if(L<5||L==6||L==7){st.k=8;st.p=1}if(L<6)st.set='none';if(L!=2&&L!=9)st.plain=false;if(L<7){st.branch=null;st.pendingBranch=false}
+ if(L<=2||(L==3&&from!=3&&from<3))st.gen=[];st.landed=null;st.capped=false;
+ mode=L==8?'reason':'gen';$('genbox').hidden=mode!='gen';$('rbox').hidden=mode!='reason';$('loop').hidden=L<3;
+ $('res').textContent='';$('recap').hidden=L<9;stage('');layout=null;
+ renderCard();controls();if(mode=='reason')rIdle();else recompute();ui();save()}
+$('rail').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b&&!b.disabled){enter(+b.dataset.l);$('card').scrollIntoView({block:'start',behavior:reduce?'auto':'smooth'})}});
+$('back').onclick=()=>{if(st.L>1)enter(st.L-1)};
+$('next').onclick=()=>{if(st.L<LESSONS.length){enter(st.L+1);$('card').scrollIntoView({block:'start',behavior:reduce?'auto':'smooth'})}};
+enter(Math.min(Math.max(1,st.L||1),LESSONS.length));
+}
+</script>
+</body>
+</html>

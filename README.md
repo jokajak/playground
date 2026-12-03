@@ -17,6 +17,7 @@ directly from GitHub Pages.
 | [Multiplication Fluency](multiplicationfluency/) | Quick-recall times-table drills with spaced repetition, and a menagerie of animals to earn. | [Use it](https://jokajak.github.io/playground/multiplicationfluency/) |
 | [ROP Playground](ropplayground/) | Learn return-oriented programming by building and stepping gadget chains on a toy x86-64 machine. | [Use it](https://jokajak.github.io/playground/ropplayground/) |
 | [Chess Game Review](chessreview/) | Coach-style review of your Lichess games: rated moves, plain-language explanations, and find-the-better-move practice. | [Use it](https://jokajak.github.io/playground/chessreview/) |
+| [The LLM Plinko Machine](llmplinko/) | Step-by-step lessons on how language models pick tokens: sampling, temperature, filters, context, branching and reasoning. | [Use it](https://jokajak.github.io/playground/llmplinko/) |
 
 ### Cubing
 
