@@ -24,7 +24,7 @@ system fonts.
 
 ## How to use
 
-Nine short lessons, each adding one idea and one control to the same board.
+Ten short lessons, each adding one idea and one control to the same board.
 Lessons unlock one at a time; each has a small "Try" challenge, but you can
 always move on. Progress is remembered in your browser.
 
@@ -38,10 +38,12 @@ always move on. Progress is remembered in your browser.
    percentage points).
 7. **Branch** — tap a token to rewind and resample; the old version stays as
    Branch A.
-8. **Reasoning** — compare answering directly, step by step, voting, and
-   steps with a checker across three scenarios. Each strategy wins somewhere
+8. **Thinking** — answering directly vs. writing steps first; steps become
+   context for the answer, which can help or carry a slip forward.
+9. **Extra effort** — voting (not reasoning) and steps with a checker, compared
+   across three scenarios. Each strategy wins somewhere
    and loses somewhere.
-9. **Recap** — everything unlocked, plus where the analogy breaks down.
+10. **Recap** — everything unlocked, plus where the analogy breaks down.
 
 ## How it works
 
