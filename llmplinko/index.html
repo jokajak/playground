@@ -116,7 +116,7 @@ input[type=range]{width:100%;height:40px;accent-color:var(--gold);margin:0}
 <div class="loop" id="loop" aria-label="Generation loop"><span data-s="ctx">Context</span>→<span data-s="model">Model scores</span>→<span data-s="dec">Decoder odds</span>→<span data-s="drop">Drop</span>→<span data-s="app">Append</span>↺</div>
 </div>
 <div id="rbox" hidden>
-<div class="q">Sam has 3 apples, buys 2 more, then eats 1. How many apples now?</div>
+<div class="q" id="q"></div>
 <div class="pad" id="pad"></div>
 </div>
 <div class="readout" id="readout" aria-live="polite"></div>
@@ -143,6 +143,7 @@ input[type=range]{width:100%;height:40px;accent-color:var(--gold);margin:0}
 <tr><td>Hidden context</td><td>Instructions and earlier text, which change every score.</td></tr>
 <tr><td>Branches</td><td>Same prefix, different rolls, different text. Early differences grow.</td></tr>
 <tr><td>Scratchpad drops</td><td>One use of extra computation at answer time: steps, repeat attempts or checks.</td></tr>
+<tr><td>One-drop decision</td><td>A model that picks from a fixed set of valid answers in a single pass and reports odds you can trust, such as TypeSafe’s Jev.</td></tr>
 </tbody></table>
 <h2 style="margin-top:36px">Where the analogy bends</h2>
 <ul>
@@ -268,17 +269,19 @@ const LESSONS=[
  try:'Watch one Step by step run, then tap Compare. Then switch to the Strong guess, shaky steps scenario: does writing steps still help?',note:'<b>Simulated:</b> the odds are set by hand to show the idea, not measured from a real model. Each step costs an extra drop, which is one reason thinking models are slower.'},
 {rail:'Extra effort',t:'Extra effort that isn’t reasoning',body:'Writing steps is one way to spend extra drops on a question. Two others are common. Vote of 5 asks the same question five separate times and goes with the most common answer, like polling five friends. The attempts never see each other, so nothing is reasoned; it only helps when the right answer is already the most common guess. Steps + check writes steps but checks each one, and throws a step away and tries again if it looks wrong.',
  try:'Tap Compare all four, then switch scenarios. Does the same strategy always win?',note:'<b>Simulated</b> with hand-set odds. Drops and checks are toy counts, not real time or money. Real systems often combine these.'},
+{rail:'One drop',t:'One drop, done right',body:'Some jobs don’t need a sentence, just a decision: which team should handle this support ticket? An ordinary model writes its answer as text, token by token, and your code has to read it and hope it matches an allowed option. A newer kind of design, such as TypeSafe’s Jev, skips writing altogether. Its board only has slots for the allowed answers, it decides in a single drop, and the odds themselves are the answer, trained so that “70%” means right about 70% of the time.',
+ try:'Drop a few balls on the ordinary model and see what your code receives. Then switch to the single-drop model and run the confidence check.',note:'<b>Simulated:</b> Jev’s inner workings aren’t published. This shows the ideas TypeSafe describes (fixed answer slots, one query, trustworthy odds), not how it is built. It gives up lesson 8’s step-by-step thinking in exchange for speed. Many ordinary model tools can now also force valid answers; the single-drop design builds it in.'},
 {rail:'Recap',t:'Recap and free play',body:'Everything is unlocked. The whole loop: context → model scores → decoder odds → one drop → append → repeat. Context steers the scores, decoder settings shape the odds, and every token is one roll that the rest of the text builds on.',
  try:null,note:'The summary table and the limits of the analogy are below.'}];
 
 const st={L:1,maxL:1,done:{},prompt:['the'],gen:[],set:'none',T:1,greedy:false,k:8,p:1,plain:false,ghost:null,branch:null,busy:false,auto:false,
- drops:0,batched:false,sentence:false,tLo:false,tHi:false,filtered:false,switched:false,branched:false,pendingBranch:false,compared:false,compared9:false,landed:null,capped:false};
+ drops:0,batched:false,sentence:false,tLo:false,tHi:false,filtered:false,switched:false,branched:false,pendingBranch:false,compared:false,compared9:false,calib:false,landed:null,capped:false};
 try{const s=JSON.parse(localStorage.getItem('plinko-lessons')||'{}');if(s.maxL)Object.assign(st,{L:s.L,maxL:s.maxL,done:s.done||{}})}catch(e){}
 const save=()=>{try{localStorage.setItem('plinko-lessons',JSON.stringify({L:st.L,maxL:st.maxL,done:st.done}))}catch(e){}};
 const board=new Board($('fig'),$('cv'));
 let items=[],layout=null,mode='gen';
 const ctx=()=>st.prompt.concat(st.gen.map(g=>g.tok));
-const met=L=>[0,st.drops>=3,st.batched,st.sentence,st.tLo&&st.tHi,st.filtered,st.switched,st.branched,st.compared,st.compared9,false][L];
+const met=L=>[0,st.drops>=3,st.batched,st.sentence,st.tLo&&st.tHi,st.filtered,st.switched,st.branched,st.compared,st.compared9,st.calib,false][L];
 
 function place(dist){const key=dist.map(x=>x.tok).sort().join('|');
  if(!layout||layout.key!=key){layout={key,toks:new Array(S)};dist.forEach((x,j)=>layout.toks[CENTER[j]]=x.tok)}
@@ -291,9 +294,10 @@ function recompute(keepGhost){if(!keepGhost)st.ghost=null;
 board.onChange=()=>{renderSlots();if(mode=='gen')readout()};
 
 function renderSlots(){const L=st.L,tot=sum(board.counts);
- $('slots').classList.toggle('thin',mode=='reason');
+ $('slots').classList.toggle('thin',mode!='gen');
  $('slots').innerHTML=board.items.map((x,i)=>{let h=`<b>${esc(x.label)}</b>`;
   if(mode=='reason'||L>=2)h+=`<span>${pct(x.prob)}</span>`;
+  if(mode=='typed'&&x.data&&!x.data[2])h+='<i class="dn">not allowed</i>';
   if(mode=='gen'){
    if(tot)h+=`<i>seen ${pct(board.counts[i]/tot)}</i>`;
    else if(st.ghost){const d=Math.round((x.prob-(st.ghost[x.label]||0))*100);h+=`<i class="${d>0?'up':d<0?'dn':''}">${d>0?'+':d<0?'−':'±'}${Math.abs(d)} pts</i>`}
@@ -322,18 +326,19 @@ function stage(s){$('loop').querySelectorAll('span').forEach(x=>x.classList.togg
 /* ---------- controls ---------- */
 function controls(){const L=st.L;let h='';
  if(mode=='reason'){$('ctrls').innerHTML=rControls();return}
+ if(mode=='typed'){$('ctrls').innerHTML=tControls();return}
  h+='<div class="btns">';
  h+=`<button class="go" data-a="drop">${L>=3?'Drop next token':'Drop a ball'}</button>`;
  if(L>=3)h+=`<button data-a="auto">${st.auto?'Stop':'Write a sentence'}</button><button class="ghost" data-a="undo">Undo</button><button class="ghost" data-a="restart">Start over</button>`;
  h+='</div>';
- if(L>=2)h+=`<div class="btns"><button data-a="b200">Drop 200</button><button data-a="b10k">10,000 instantly</button>${L==2||L==10?`<button class="chip" data-a="plain" aria-pressed="${st.plain}">Plain pegs</button>`:''}</div>`;
+ if(L>=2)h+=`<div class="btns"><button data-a="b200">Drop 200</button><button data-a="b10k">10,000 instantly</button>${L==2||L==11?`<button class="chip" data-a="plain" aria-pressed="${st.plain}">Plain pegs</button>`:''}</div>`;
  if(L>=4){h+='<div class="sl">';
   h+=`<div><label for="temp">Temperature <output>${st.greedy?'greedy':st.T.toFixed(1)}</output></label><input type="range" id="temp" min="0.1" max="2.5" step="0.1" value="${st.T}"${st.greedy?' disabled':''}></div>`;
   if(L>=5)h+=`<div><label for="topk">Keep the top … slots <output>${st.k}</output></label><input type="range" id="topk" min="1" max="8" step="1" value="${st.k}"></div><div><label for="topp">Keep slots covering … of the odds <output>${Math.round(st.p*100)}%</output></label><input type="range" id="topp" min="0.1" max="1" step="0.05" value="${st.p}"></div>`;
   h+=`<div class="grp"><button class="chip" data-a="greedy" aria-pressed="${st.greedy}">Always pick the favourite</button></div></div>`}
  if(L>=6)h+='<div class="grp"><span>Hidden instructions</span>'+SETS.map(([k,l])=>`<button class="chip" data-a="set" data-s="${k}" aria-pressed="${k==st.set}">${l}</button>`).join('')+'</div>';
  $('ctrls').innerHTML=h;ui()}
-function ui(){const lock=st.busy||st.auto||rs.running;
+function ui(){const lock=st.busy||st.auto||rs.running||ts.running;
  $('ctrls').querySelectorAll('button,input').forEach(b=>{b.disabled=lock&&!(st.auto&&b.dataset.a=='auto')||(b.id=='temp'&&st.greedy)});
  $('ctxp').querySelectorAll('button').forEach(b=>b.disabled=lock);
  $('rail').querySelectorAll('button').forEach((b,i)=>b.disabled=lock||i+1>st.maxL);$('back').disabled=lock||st.L==1;$('next').disabled=lock}
@@ -357,7 +362,7 @@ async function act(a,el){
  else if(a=='plain'){st.plain=!st.plain;recompute();controls()}
  else if(a=='greedy'){st.greedy=!st.greedy;if(st.greedy)st.tLo=true;recompute();controls();progress()}
  else if(a=='set'){const s=el.dataset.s;if(s==st.set)return;st.ghost=Object.fromEntries(board.items.map(x=>[x.label,x.prob]));st.set=s;st.switched=true;recompute(true);controls();progress()}}
-$('ctrls').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)(mode=='reason'?ract:act)(b.dataset.a,b)});
+$('ctrls').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)(mode=='reason'?ract:mode=='typed'?tact:act)(b.dataset.a,b)});
 $('ctrls').addEventListener('input',e=>{const t=e.target;if(st.busy||st.auto)return;
  if(t.id=='temp'){st.T=+t.value;if(st.T<=.3)st.tLo=true;if(st.T>=2)st.tHi=true}
  else if(t.id=='topk'){st.k=+t.value;st.filtered=true}else if(t.id=='topp'){st.p=+t.value;st.filtered=true}else return;
@@ -400,7 +405,7 @@ async function runStrategy(strat,sc,chk,sample,log){let drops=0,checks=0;
 function renderPad(){const t=rs.pad.map(e=>`<span class="t${e.k=='x'?' rej':''}">${esc(e.s)}</span>`).join('');
  const lbl=rs.strat=='direct'?'No scratchpad: straight to the answer':rs.strat=='vote'?'Five separate attempts that never see each other (simulated)':'Scratchpad (simulated steps)';
  $('pad').innerHTML=`<span class="tag">${lbl}</span><div class="cl">${t||'<span style="opacity:.6">empty</span>'}${rs.ans!=null?`<span class="a">Answer: ${rs.ans}</span>`:''}</div>`}
-function rIdle(){rs.pad=[];rs.ans=null;const sc=SCEN[rs.scen];
+function rIdle(){$('q').textContent='Sam has 3 apples, buys 2 more, then eats 1. How many apples now?';rs.pad=[];rs.ans=null;const sc=SCEN[rs.scen];
  if(rs.strat=='direct'||rs.strat=='vote')board.set(boardItems(answers(null,sc),true));else board.set(boardItems(step1(sc),false));
  renderSlots();renderPad();$('readout').textContent=rs.strat=='direct'||rs.strat=='vote'?'Answer board, tilted only by the question':'Thought 1: the first step'}
 function rControls(){const chip=(a,k,l,on)=>`<button class="chip" data-a="${a}" data-v="${k}" aria-pressed="${on}">${l}</button>`;
@@ -425,6 +430,40 @@ async function ract(a,el){if(rs.running)return;
    `</tbody></table><p class="small" style="color:#ffd9d4">Drops and checks are averages per question.${rs.chk=='model'?' Checker: model checks itself.':''} Simulated with hand-set odds.</p>`;
   if(st.L==8)st.compared=true;else st.compared9=true;rs.running=false;progress();ui()}}
 
+/* ---------- one-drop typed decisions (lesson 10) ---------- */
+const LABELS=['Billing','Refund','Shipping','Account','Bug','Cancel','Feedback','Other'];
+const TICKETS=[{name:'Charged twice',text:'“My card was charged twice for the same order.”',sc:{Billing:3,Refund:2.2,Cancel:.6,Account:.5,Bug:.6,Shipping:.2,Feedback:.1,Other:.3}},
+ {name:'Can’t log in',text:'“I can’t log in since yesterday’s update.”',sc:{Account:2.4,Bug:2.2,Other:.5,Feedback:.3,Billing:.1,Refund:0,Shipping:0,Cancel:.2}},
+ {name:'Late package',text:'“Where is my package? It said Tuesday.”',sc:{Shipping:3.4,Cancel:.9,Refund:.8,Other:.4,Billing:.2,Account:.1,Bug:.1,Feedback:.2}}];
+const ts={model:'llm',ticket:0,running:false,res:''};
+function typedList(){const sc=TICKETS[ts.ticket].sc;
+ if(ts.model=='typed')return LABELS.map(l=>[l,sc[l],l]);
+ const[a,b,c]=LABELS.slice().sort((x,y)=>sc[y]-sc[x]),s=sc[a];
+ return[[a,s,a],[a.toLowerCase(),s-1.2,null],[a+'.',s-1.6,null],[`It’s ${a.toLowerCase()}`,s-1.7,null],[b,sc[b],b],[`${a} issue`,s-1.8,null],[c,sc[c],c],['Not sure',.3,null]]}
+function tPad(){$('pad').innerHTML=`<span class="tag">Allowed answers your code accepts</span><div class="cl">${LABELS.map(l=>`<span class="t">${l}</span>`).join('')}</div>`+(ts.res?`<div class="cl" style="margin-top:6px">${esc(ts.res)}</div>`:'')}
+function tIdle(){$('q').textContent=TICKETS[ts.ticket].text;ts.res='';tPad();
+ board.set(boardItems(typedList(),ts.model=='typed'));renderSlots();
+ $('readout').textContent=ts.model=='typed'?'Single-drop model: one slot per allowed answer, nothing else':'Ordinary model: slots are whatever text it might write'}
+function tControls(){const chip=(a,k,l,on)=>`<button class="chip" data-a="${a}" data-v="${k}" aria-pressed="${on}">${l}</button>`;
+ return `<div class="grp"><span>Model</span>${chip('model','llm','Ordinary model (writes text)',ts.model=='llm')}${chip('model','typed','Single-drop model (fixed choices)',ts.model=='typed')}</div>`+
+ `<div class="grp"><span>Support ticket</span>${TICKETS.map((t,i)=>chip('ticket',i,t.name,i==ts.ticket)).join('')}</div>`+
+ `<div class="btns">${ts.model=='llm'?'<button class="go" data-a="tdrop">Drop (write the answer)</button>':'<button class="go" data-a="tget">Get the decision</button>'}<button data-a="calib">Confidence check (1,000 tickets)</button></div>`}
+function calibSim(){const bins=[[.4,.6,'40–60%'],[.6,.8,'60–80%'],[.8,.9,'80–90%'],[.9,1.01,'90–100%']],out=bins.map(()=>({o:[0,0],c:[0,0]}));
+ for(let i=0;i<1000;i++){const p=.4+.59*Math.random(),right=Math.random()<p,said={o:1-(1-p)*.25,c:p};
+  for(const key of['o','c']){const j=bins.findIndex(([a,b])=>said[key]>=a&&said[key]<b);if(j>=0){out[j][key][0]++;out[j][key][1]+=right}}}
+ return{bins,out}}
+async function tact(a,el){if(ts.running)return;
+ if(a=='model'||a=='ticket'){ts[a]=a=='ticket'?+el.dataset.v:el.dataset.v;$('res').textContent='';controls();ui();tIdle();return}
+ if(a=='tdrop'){ts.running=true;ui();const it=await board.drop();const v=it.data[2];
+  ts.res=v?`✓ Your code received “${v}”, an allowed answer.`:`✗ Your code received “${it.label}”. That isn’t an allowed answer, so it has to be cleaned up, retried or rejected.`;
+  renderSlots();tPad();ts.running=false;ui();return}
+ if(a=='tget'){let j=0;board.items.forEach((x,i)=>{if(x.prob>board.items[j].prob)j=i});board.hit=j;board.kick();renderSlots();const x=board.items[j];
+  ts.res=`Decision: ${x.label} at ${pct(x.prob)}. `+(x.prob<.6?'A close call, so the software can pass it to a person.':'Confident enough for the software to act on.')+' No ball needed: the odds are the answer.';tPad();return}
+ if(a=='calib'){const{bins,out}=calibSim(),cell=([n,r])=>n>=10?`${pct(r/n)} <small style="opacity:.7">of ${n}</small>`:'—';
+  $('res').innerHTML=`<table class="rt"><thead><tr><th>It said it was…</th><th>Overconfident model was right</th><th>Calibrated model was right</th></tr></thead><tbody>`+
+   bins.map((b,j)=>`<tr><td>${b[2]} sure</td><td>${cell(out[j].o)}</td><td>${cell(out[j].c)}</td></tr>`).join('')+
+   `</tbody></table><p class="small" style="color:#ffd9d4">Both simulated models get exactly the same tickets right; only the confidence they report differs. The overconfident one says “90%+” on tickets it gets right far less often. Calibrated odds tell the software when to trust the answer and when to ask a person.</p>`;
+  st.calib=true;progress();ui()}}
 /* ---------- lesson flow ---------- */
 function renderCard(){const L=st.L,ls=LESSONS[L-1],m=met(L)||st.done[L];
  $('card').innerHTML=`<div class="lnum">Lesson ${L} of ${LESSONS.length}</div><h2>${ls.t}</h2><p>${ls.body}</p>`+
@@ -433,12 +472,12 @@ function renderCard(){const L=st.L,ls=LESSONS[L-1],m=met(L)||st.done[L];
  $('rail').innerHTML=LESSONS.map((x,i)=>`<button data-l="${i+1}"${i+1==L?' aria-current="step"':''} class="${st.done[i+1]?'done':''}">${i+1} ${x.rail}</button>`).join('');
  const nx=LESSONS[L];$('next').hidden=!nx;if(nx){$('next').textContent=`Next: ${nx.rail} →`;$('next').className=m?'go':'ghost'}}
 function progress(){const L=st.L;if(met(L)&&!st.done[L]){st.done[L]=true;save();renderCard();ui()}}
-function enter(L){if(st.busy||st.auto||rs.running)return;const from=st.L;st.L=L;st.maxL=Math.max(st.maxL,L);
- if(L<4||L==6||L==7){st.T=1;st.greedy=false}if(L<5||L==6||L==7){st.k=8;st.p=1}if(L<6)st.set='none';if(L!=2&&L!=10)st.plain=false;if(L<7){st.branch=null;st.pendingBranch=false}
+function enter(L){if(st.busy||st.auto||rs.running||ts.running)return;const from=st.L;st.L=L;st.maxL=Math.max(st.maxL,L);
+ if(L<4||L==6||L==7){st.T=1;st.greedy=false}if(L<5||L==6||L==7){st.k=8;st.p=1}if(L<6)st.set='none';if(L!=2&&L!=11)st.plain=false;if(L<7){st.branch=null;st.pendingBranch=false}
  if(L<=2||(L==3&&from!=3&&from<3))st.gen=[];st.landed=null;st.capped=false;
- mode=L==8||L==9?'reason':'gen';if(mode=='reason'&&!avail().some(x=>x[0]==rs.strat))rs.strat='steps';$('genbox').hidden=mode!='gen';$('rbox').hidden=mode!='reason';$('loop').hidden=L<3;
- $('res').textContent='';$('recap').hidden=L<10;stage('');layout=null;
- renderCard();controls();if(mode=='reason')rIdle();else recompute();ui();save()}
+ mode=L==8||L==9?'reason':L==10?'typed':'gen';if(mode=='reason'&&!avail().some(x=>x[0]==rs.strat))rs.strat='steps';$('genbox').hidden=mode!='gen';$('rbox').hidden=mode=='gen';$('loop').hidden=L<3;
+ $('res').textContent='';$('recap').hidden=L<11;stage('');layout=null;
+ renderCard();controls();if(mode=='reason')rIdle();else if(mode=='typed')tIdle();else recompute();ui();save()}
 $('rail').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b&&!b.disabled){enter(+b.dataset.l);$('card').scrollIntoView({block:'start',behavior:reduce?'auto':'smooth'})}});
 $('back').onclick=()=>{if(st.L>1)enter(st.L-1)};
 $('next').onclick=()=>{if(st.L<LESSONS.length){enter(st.L+1);$('card').scrollIntoView({block:'start',behavior:reduce?'auto':'smooth'})}};
