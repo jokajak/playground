@@ -256,12 +256,12 @@ const LESSONS=[
  try:'Drop 200, then 10,000. Then turn on Plain pegs to see what a board without leaning pegs does.',note:'<b>Why lean at all?</b> A plain board piles balls in the middle: 1, 7, 21, 35, 35, 21, 7, 1 out of 128. The pegs are a picture of the odds, not the model’s insides.'},
 {rail:'Loop',t:'Drop, append, repeat',body:'Now each landed token is added to the text, and the model scores the candidates again with the longer context. The board re-tilts before every drop. That loop is how text is generated, one token at a time.',
  try:'Keep dropping, or tap Write a sentence, until you reach a full stop.',note:'<b>Two different things:</b> Drop next token adds to the text. Drop 200 only measures the odds at this exact point and never changes the text.'},
-{rail:'Temperature',t:'Temperature',body:'The model outputs scores, not odds. The decoder turns scores into odds, and temperature controls how: a low temperature sharpens toward the top score, a high one flattens the field. Greedy skips chance and always takes the top slot.',
- try:'Set temperature to 0.3 or lower, then to 2.0 or higher. Watch the pegs and the uncertainty readout.',note:'<b>Uncertainty</b> (entropy) measures how spread out the odds are, not whether a token is true. Eight equal slots is 3 bits; one certain slot is 0.'},
-{rail:'Filters',t:'Boarding up slots',body:'Filters remove long shots before the drop. Top-k keeps the k highest-scoring slots. Top-p keeps the smallest group of top slots whose odds add up to at least p. What’s left is rescaled to 100%.',
- try:'Set top-p to 0.5, or top-k to 3, and see which slots get walled off.',note:'<b>Order here:</b> temperature, then odds, then top-k, then top-p, rescaling after each. Libraries differ. Filters cut unlikely tokens, and sometimes that includes the right one.'},
+{rail:'Temperature',t:'How adventurous?',body:'The model doesn’t hand over odds directly. It gives each word a score (shown under each slot), and a dial called temperature turns those scores into odds. Turn it down and the favourite gets even more likely. Turn it up and the long shots catch up. “Always pick the favourite” skips the ball and takes the top word every time.',
+ try:'Drag temperature down to 0.3 or lower, then up to 2.0 or higher. Watch the pegs and the line above the board.',note:'<b>The line above the board</b> tells you how open the race is: “about 1 choice” means one word is a near-certainty, “about 8” means it’s anyone’s guess. It says nothing about whether the word is right.'},
+{rail:'Filters',t:'Taking long shots off the table',body:'Now and then the ball lands on a really unlikely word and the sentence goes strange. A common fix is to board up the unlikely slots before dropping. There are two ways to choose: keep only the top few slots, or keep top slots until together they cover a share of the odds, say 90%, however many that takes. The open slots then share out the boarded-up odds, so the total is still 100%.',
+ try:'Drag “Keep the top … slots” down to 3 and watch the bottom slots get walled off. Then reset it and try the other slider.',note:'<b>Jargon:</b> engineers call these top-k and top-p. The catch is that boarding up long shots occasionally boards up the right answer too.'},
 {rail:'Context',t:'Context tilts everything',body:'The model scores the next token from everything in its context: hidden instructions, the prompt and every token so far. Change the instructions and the very same text gets different odds.',
- try:'Switch between Bedtime story and On-call log, and read the + and − points under each slot.',note:'<b>Toy mechanism:</b> this model adds hand-written topic bonuses, including for topics mentioned earlier. Real models learn how to weigh their context (attention); nothing is hand-written.'},
+ try:'Switch between Bedtime story and On-call log, and read the + and − points under each slot.',note:'<b>Toy mechanism:</b> this model adds hand-written topic bonuses, including for topics mentioned earlier. Real models learn for themselves which earlier words matter (engineers call this attention); nothing is hand-written.'},
 {rail:'Branch',t:'Rewind and branch',body:'Every token was one roll. Tap any token you generated to rewind to just before it and roll again. Your old version stays as Branch A, so you can see how one different bounce changes everything after it.',
  try:'Rewind to an early token and generate a new ending.',note:'<b>The small %</b> under each token is the odds it had when it was picked. A sentence is a chain of rolls, and early ones steer the rest.'},
 {rail:'Reasoning',t:'Spending extra drops to think',body:'Asked a question, a model can answer at once, or spend extra drops first: writing steps, trying several times, or checking its work. Written steps become context for the answer, so they can help, or carry a mistake forward.',
@@ -312,7 +312,7 @@ function readout(){const L=st.L,tot=sum(board.counts);let s='';
  if(tot)s=`${tot.toLocaleString()} drops at this exact point. Text unchanged.`;
  else if(st.plain)s='Plain pegs: odds come from the board’s shape, not the model.';
  else if(L<=2&&st.landed)s=`Landed on “${st.landed}”.${L==1?` Drops so far: ${st.drops}.`:''}`;
- else if(L>=4){const H=entropy(board.items.map(x=>x.prob));s=`Uncertainty ${H.toFixed(2)} bits ≈ ${(2**H).toFixed(1)} equally likely choices`+(L>=5?` · ${board.items.filter(x=>x.prob>0).length} slots open`:'')}
+ else if(L>=4){const H=entropy(board.items.map(x=>x.prob));const n=2**H;s=`How open is the race? About ${n<1.05?'1 choice':n.toFixed(1)+' equally likely choices'}`+(L>=5?` · ${board.items.filter(x=>x.prob>0).length} of 8 slots open`:'')}
  else if(L==3)s=st.capped?'Stopped at the length limit.':'';
  $('readout').textContent=s}
 function stage(s){$('loop').querySelectorAll('span').forEach(x=>x.classList.toggle('on',x.dataset.s==s))}
@@ -327,8 +327,8 @@ function controls(){const L=st.L;let h='';
  if(L>=2)h+=`<div class="btns"><button data-a="b200">Drop 200</button><button data-a="b10k">10,000 instantly</button>${L==2||L==9?`<button class="chip" data-a="plain" aria-pressed="${st.plain}">Plain pegs</button>`:''}</div>`;
  if(L>=4){h+='<div class="sl">';
   h+=`<div><label for="temp">Temperature <output>${st.greedy?'greedy':st.T.toFixed(1)}</output></label><input type="range" id="temp" min="0.1" max="2.5" step="0.1" value="${st.T}"${st.greedy?' disabled':''}></div>`;
-  if(L>=5)h+=`<div><label for="topk">Top-k <output>${st.k}</output></label><input type="range" id="topk" min="1" max="8" step="1" value="${st.k}"></div><div><label for="topp">Top-p <output>${st.p.toFixed(2)}</output></label><input type="range" id="topp" min="0.1" max="1" step="0.05" value="${st.p}"></div>`;
-  h+=`<div class="grp"><button class="chip" data-a="greedy" aria-pressed="${st.greedy}">Greedy (no chance)</button></div></div>`}
+  if(L>=5)h+=`<div><label for="topk">Keep the top … slots <output>${st.k}</output></label><input type="range" id="topk" min="1" max="8" step="1" value="${st.k}"></div><div><label for="topp">Keep slots covering … of the odds <output>${Math.round(st.p*100)}%</output></label><input type="range" id="topp" min="0.1" max="1" step="0.05" value="${st.p}"></div>`;
+  h+=`<div class="grp"><button class="chip" data-a="greedy" aria-pressed="${st.greedy}">Always pick the favourite</button></div></div>`}
  if(L>=6)h+='<div class="grp"><span>Hidden instructions</span>'+SETS.map(([k,l])=>`<button class="chip" data-a="set" data-s="${k}" aria-pressed="${k==st.set}">${l}</button>`).join('')+'</div>';
  $('ctrls').innerHTML=h;ui()}
 function ui(){const lock=st.busy||st.auto||rs.running;
@@ -359,7 +359,7 @@ $('ctrls').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(
 $('ctrls').addEventListener('input',e=>{const t=e.target;if(st.busy||st.auto)return;
  if(t.id=='temp'){st.T=+t.value;if(st.T<=.3)st.tLo=true;if(st.T>=2)st.tHi=true}
  else if(t.id=='topk'){st.k=+t.value;st.filtered=true}else if(t.id=='topp'){st.p=+t.value;st.filtered=true}else return;
- t.previousElementSibling.querySelector('output').textContent=t.id=='topk'?st.k:t.id=='topp'?st.p.toFixed(2):st.T.toFixed(1);recompute();progress()});
+ t.previousElementSibling.querySelector('output').textContent=t.id=='topk'?st.k:t.id=='topp'?Math.round(st.p*100)+'%':st.T.toFixed(1);recompute();progress()});
 $('ctxp').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b||st.busy||st.auto)return;const i=+b.dataset.i;
  st.branch={toks:st.gen.map(g=>g.tok),at:i};st.gen=st.gen.slice(0,i);st.pendingBranch=true;recompute();ui()});
 
