@@ -264,19 +264,21 @@ const LESSONS=[
  try:'Switch between Bedtime story and On-call log, and read the + and − points under each slot.',note:'<b>Toy mechanism:</b> this model adds hand-written topic bonuses, including for topics mentioned earlier. Real models learn for themselves which earlier words matter (engineers call this attention); nothing is hand-written.'},
 {rail:'Branch',t:'Rewind and branch',body:'Every token was one roll. Tap any token you generated to rewind to just before it and roll again. Your old version stays as Branch A, so you can see how one different bounce changes everything after it.',
  try:'Rewind to an early token and generate a new ending.',note:'<b>The small %</b> under each token is the odds it had when it was picked. A sentence is a chain of rolls, and early ones steer the rest.'},
-{rail:'Reasoning',t:'Spending extra drops to think',body:'Asked a question, a model can answer at once, or spend extra drops first: writing steps, trying several times, or checking its work. Written steps become context for the answer, so they can help, or carry a mistake forward.',
- try:'Tap Compare all four. Then switch scenario: does the same strategy always win?',note:'<b>Simulated:</b> these odds are set by hand to show trade-offs, not measured from a real model. Drops and checks are toy counts, not tokens, time or money. Temperature 1, no filters.'},
+{rail:'Thinking',t:'Thinking out loud',body:'Ask a model a question and it can blurt out an answer in a single drop. Or it can write out its working first, one small step at a time, the way you might jot “3+2=5” on paper. Each step it writes becomes part of the context, so it tilts the board for the next step and, in the end, for the answer. That’s what reasoning means here: the model’s own notes steering its answer.',
+ try:'Watch one Step by step run, then tap Compare. Then switch to the Strong guess, shaky steps scenario: does writing steps still help?',note:'<b>Simulated:</b> the odds are set by hand to show the idea, not measured from a real model. Each step costs an extra drop, which is one reason thinking models are slower.'},
+{rail:'Extra effort',t:'Extra effort that isn’t reasoning',body:'Writing steps is one way to spend extra drops on a question. Two others are common. Vote of 5 asks the same question five separate times and goes with the most common answer, like polling five friends. The attempts never see each other, so nothing is reasoned; it only helps when the right answer is already the most common guess. Steps + check writes steps but checks each one, and throws a step away and tries again if it looks wrong.',
+ try:'Tap Compare all four, then switch scenarios. Does the same strategy always win?',note:'<b>Simulated</b> with hand-set odds. Drops and checks are toy counts, not real time or money. Real systems often combine these.'},
 {rail:'Recap',t:'Recap and free play',body:'Everything is unlocked. The whole loop: context → model scores → decoder odds → one drop → append → repeat. Context steers the scores, decoder settings shape the odds, and every token is one roll that the rest of the text builds on.',
  try:null,note:'The summary table and the limits of the analogy are below.'}];
 
 const st={L:1,maxL:1,done:{},prompt:['the'],gen:[],set:'none',T:1,greedy:false,k:8,p:1,plain:false,ghost:null,branch:null,busy:false,auto:false,
- drops:0,batched:false,sentence:false,tLo:false,tHi:false,filtered:false,switched:false,branched:false,pendingBranch:false,compared:false,landed:null,capped:false};
+ drops:0,batched:false,sentence:false,tLo:false,tHi:false,filtered:false,switched:false,branched:false,pendingBranch:false,compared:false,compared9:false,landed:null,capped:false};
 try{const s=JSON.parse(localStorage.getItem('plinko-lessons')||'{}');if(s.maxL)Object.assign(st,{L:s.L,maxL:s.maxL,done:s.done||{}})}catch(e){}
 const save=()=>{try{localStorage.setItem('plinko-lessons',JSON.stringify({L:st.L,maxL:st.maxL,done:st.done}))}catch(e){}};
 const board=new Board($('fig'),$('cv'));
 let items=[],layout=null,mode='gen';
 const ctx=()=>st.prompt.concat(st.gen.map(g=>g.tok));
-const met=L=>[0,st.drops>=3,st.batched,st.sentence,st.tLo&&st.tHi,st.filtered,st.switched,st.branched,st.compared,false][L];
+const met=L=>[0,st.drops>=3,st.batched,st.sentence,st.tLo&&st.tHi,st.filtered,st.switched,st.branched,st.compared,st.compared9,false][L];
 
 function place(dist){const key=dist.map(x=>x.tok).sort().join('|');
  if(!layout||layout.key!=key){layout={key,toks:new Array(S)};dist.forEach((x,j)=>layout.toks[CENTER[j]]=x.tok)}
@@ -324,7 +326,7 @@ function controls(){const L=st.L;let h='';
  h+=`<button class="go" data-a="drop">${L>=3?'Drop next token':'Drop a ball'}</button>`;
  if(L>=3)h+=`<button data-a="auto">${st.auto?'Stop':'Write a sentence'}</button><button class="ghost" data-a="undo">Undo</button><button class="ghost" data-a="restart">Start over</button>`;
  h+='</div>';
- if(L>=2)h+=`<div class="btns"><button data-a="b200">Drop 200</button><button data-a="b10k">10,000 instantly</button>${L==2||L==9?`<button class="chip" data-a="plain" aria-pressed="${st.plain}">Plain pegs</button>`:''}</div>`;
+ if(L>=2)h+=`<div class="btns"><button data-a="b200">Drop 200</button><button data-a="b10k">10,000 instantly</button>${L==2||L==10?`<button class="chip" data-a="plain" aria-pressed="${st.plain}">Plain pegs</button>`:''}</div>`;
  if(L>=4){h+='<div class="sl">';
   h+=`<div><label for="temp">Temperature <output>${st.greedy?'greedy':st.T.toFixed(1)}</output></label><input type="range" id="temp" min="0.1" max="2.5" step="0.1" value="${st.T}"${st.greedy?' disabled':''}></div>`;
   if(L>=5)h+=`<div><label for="topk">Keep the top … slots <output>${st.k}</output></label><input type="range" id="topk" min="1" max="8" step="1" value="${st.k}"></div><div><label for="topp">Keep slots covering … of the odds <output>${Math.round(st.p*100)}%</output></label><input type="range" id="topp" min="0.1" max="1" step="0.05" value="${st.p}"></div>`;
@@ -364,10 +366,11 @@ $('ctxp').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!
  st.branch={toks:st.gen.map(g=>g.tok),at:i};st.gen=st.gen.slice(0,i);st.pendingBranch=true;recompute();ui()});
 
 /* ---------- reasoning lab ---------- */
-const SCEN={A:{name:'Easy steps',desc:'Each step is easy, but a quick guess is pulled toward the tempting 5. Voting barely helps, because 5 is also the most common guess.',direct:[.1,.3,.6,.8,2.2,2.6,1.2,.2],noise:0,slip:0},
+const SCEN={A:{name:'Easy steps',desc:'Each step is easy, but a quick guess is pulled toward the tempting 5.',more:' Voting barely helps, because 5 is also the most common guess.',direct:[.1,.3,.6,.8,2.2,2.6,1.2,.2],noise:0,slip:0},
  B:{name:'Strong guess, shaky steps',desc:'The direct answer is usually right, but written steps often slip and drag the answer with them.',direct:[.1,.3,.6,.8,3.6,2,1,.2],noise:1.4,slip:0},
- C:{name:'A common slip',desc:'Steps often write 3+2=6. Plain steps carry that forward; an exact checker catches it.',direct:[.1,.3,.6,.8,2.5,2.2,1.2,.2],noise:0,slip:2.2}};
+ C:{name:'A common slip',desc:'Steps often write 3+2=6, and the answer follows the slip.',more:' An exact checker catches it.',direct:[.1,.3,.6,.8,2.5,2.2,1.2,.2],noise:0,slip:2.2}};
 const STRATS=[['direct','Answer directly'],['steps','Step by step'],['vote','Vote of 5'],['check','Steps + check']];
+const avail=()=>st.L==8?STRATS.slice(0,2):STRATS;
 const rs={strat:'steps',scen:'A',chk:'calc',pad:[],running:false,lastP:0,ans:null};
 const noisy=(l,sc)=>l.map(x=>x[3]?x:[x[0],x[1]+sc.noise,x[2],x[3]]);
 const step1=sc=>noisy([['3+2=5',3.2,5,true],['has 5',1.6,5,true],['3+2=6',.4+sc.slip,6,false],['3×2=6',.3,6,false],['3−2=1',.3,1,false],['3+1=4',.2,4,false],['2+2=4',.2,4,false],['3+3=6',.2,6,false]],sc);
@@ -395,17 +398,17 @@ async function runStrategy(strat,sc,chk,sample,log){let drops=0,checks=0;
   ans=(await draw(answers(b[2],sc),'Answer board, tilted by the scratchpad',true))[2]}
  return{ans,ok:ans===4,drops,checks}}
 function renderPad(){const t=rs.pad.map(e=>`<span class="t${e.k=='x'?' rej':''}">${esc(e.s)}</span>`).join('');
- const lbl=rs.strat=='direct'?'No scratchpad: straight to the answer':rs.strat=='vote'?'Five separate attempts (simulated)':'Scratchpad (simulated steps)';
+ const lbl=rs.strat=='direct'?'No scratchpad: straight to the answer':rs.strat=='vote'?'Five separate attempts that never see each other (simulated)':'Scratchpad (simulated steps)';
  $('pad').innerHTML=`<span class="tag">${lbl}</span><div class="cl">${t||'<span style="opacity:.6">empty</span>'}${rs.ans!=null?`<span class="a">Answer: ${rs.ans}</span>`:''}</div>`}
 function rIdle(){rs.pad=[];rs.ans=null;const sc=SCEN[rs.scen];
  if(rs.strat=='direct'||rs.strat=='vote')board.set(boardItems(answers(null,sc),true));else board.set(boardItems(step1(sc),false));
  renderSlots();renderPad();$('readout').textContent=rs.strat=='direct'||rs.strat=='vote'?'Answer board, tilted only by the question':'Thought 1: the first step'}
 function rControls(){const chip=(a,k,l,on)=>`<button class="chip" data-a="${a}" data-v="${k}" aria-pressed="${on}">${l}</button>`;
- return `<div class="grp"><span>Strategy</span>${STRATS.map(([k,l])=>chip('strat',k,l,k==rs.strat)).join('')}</div>`+
+ return `<div class="grp"><span>Strategy</span>${avail().map(([k,l])=>chip('strat',k,l,k==rs.strat)).join('')}</div>`+
  (rs.strat=='check'?`<div class="grp"><span>Checker</span>${chip('chk','calc','Exact calculator',rs.chk=='calc')}${chip('chk','model','Model checks itself',rs.chk=='model')}</div>`:'')+
  `<div class="grp"><span>Scenario (hand-set odds)</span>${Object.entries(SCEN).map(([k,s])=>chip('scen',k,s.name,k==rs.scen)).join('')}</div>`+
- `<p class="small" style="color:#ffd9d4;margin:0 0 4px!important">${SCEN[rs.scen].desc}${rs.strat=='check'&&rs.chk=='model'?' The self-check misses 40% of slips and wrongly rejects 10% of good steps.':''}</p>`+
- `<div class="btns"><button class="go" data-a="ask">Ask once (watch)</button><button data-a="cmp">Compare all four (200 trials each)</button></div>`}
+ `<p class="small" style="color:#ffd9d4;margin:0 0 4px!important">${SCEN[rs.scen].desc}${st.L==9?SCEN[rs.scen].more||'':''}${rs.strat=='check'&&rs.chk=='model'?' The self-check misses 40% of slips and wrongly rejects 10% of good steps.':''}</p>`+
+ `<div class="btns"><button class="go" data-a="ask">Ask once (watch)</button><button data-a="cmp">${st.L==8?'Compare (200 trials each)':'Compare all four (200 trials each)'}</button></div>`}
 async function ract(a,el){if(rs.running)return;
  if(a=='strat'||a=='scen'||a=='chk'){rs[a]=el.dataset.v;$('res').textContent='';controls();ui();rIdle();return}
  if(a=='ask'){rs.running=true;ui();rIdle();
@@ -416,11 +419,11 @@ async function ract(a,el){if(rs.running)return;
   if(rs.strat=='vote')m+=' The most common of the five guesses wins; ties go to the earliest.';
   $('res').textContent=m;return}
  if(a=='cmp'){rs.running=true;ui();const sc=SCEN[rs.scen],rows=[];
-  for(const[k,l]of STRATS){let ok=0,d=0,c=0;for(let i=0;i<200;i++){const r=await runStrategy(k,sc,rs.chk,list=>pick(list),()=>{});ok+=r.ok;d+=r.drops;c+=r.checks}rows.push([l,ok/200,d/200,c/200])}
-  $('res').innerHTML=`<table class="rt"><thead><tr><th>${esc(sc.name)}</th><th>Correct</th><th>Drops</th><th>Checks</th></tr></thead><tbody>`+
-   rows.map(([l,a,d,c])=>`<tr><td>${l}<span class="bar" style="width:${a*100}%"></span></td><td>${pct(a)}</td><td>${d.toFixed(1)}</td><td>${c.toFixed(1)}</td></tr>`).join('')+
+  for(const[k,l]of avail()){let ok=0,d=0,c=0;for(let i=0;i<200;i++){const r=await runStrategy(k,sc,rs.chk,list=>pick(list),()=>{});ok+=r.ok;d+=r.drops;c+=r.checks}rows.push([l,ok/200,d/200,c/200])}
+  $('res').innerHTML=`<table class="rt"><thead><tr><th>${esc(sc.name)}</th><th>Correct</th><th>Drops</th>${st.L==9?'<th>Checks</th>':''}</tr></thead><tbody>`+
+   rows.map(([l,a,d,c])=>`<tr><td>${l}<span class="bar" style="width:${a*100}%"></span></td><td>${pct(a)}</td><td>${d.toFixed(1)}</td>${st.L==9?`<td>${c.toFixed(1)}</td>`:''}</tr>`).join('')+
    `</tbody></table><p class="small" style="color:#ffd9d4">Drops and checks are averages per question.${rs.chk=='model'?' Checker: model checks itself.':''} Simulated with hand-set odds.</p>`;
-  st.compared=true;rs.running=false;progress();ui()}}
+  if(st.L==8)st.compared=true;else st.compared9=true;rs.running=false;progress();ui()}}
 
 /* ---------- lesson flow ---------- */
 function renderCard(){const L=st.L,ls=LESSONS[L-1],m=met(L)||st.done[L];
@@ -431,10 +434,10 @@ function renderCard(){const L=st.L,ls=LESSONS[L-1],m=met(L)||st.done[L];
  const nx=LESSONS[L];$('next').hidden=!nx;if(nx){$('next').textContent=`Next: ${nx.rail} →`;$('next').className=m?'go':'ghost'}}
 function progress(){const L=st.L;if(met(L)&&!st.done[L]){st.done[L]=true;save();renderCard();ui()}}
 function enter(L){if(st.busy||st.auto||rs.running)return;const from=st.L;st.L=L;st.maxL=Math.max(st.maxL,L);
- if(L<4||L==6||L==7){st.T=1;st.greedy=false}if(L<5||L==6||L==7){st.k=8;st.p=1}if(L<6)st.set='none';if(L!=2&&L!=9)st.plain=false;if(L<7){st.branch=null;st.pendingBranch=false}
+ if(L<4||L==6||L==7){st.T=1;st.greedy=false}if(L<5||L==6||L==7){st.k=8;st.p=1}if(L<6)st.set='none';if(L!=2&&L!=10)st.plain=false;if(L<7){st.branch=null;st.pendingBranch=false}
  if(L<=2||(L==3&&from!=3&&from<3))st.gen=[];st.landed=null;st.capped=false;
- mode=L==8?'reason':'gen';$('genbox').hidden=mode!='gen';$('rbox').hidden=mode!='reason';$('loop').hidden=L<3;
- $('res').textContent='';$('recap').hidden=L<9;stage('');layout=null;
+ mode=L==8||L==9?'reason':'gen';if(mode=='reason'&&!avail().some(x=>x[0]==rs.strat))rs.strat='steps';$('genbox').hidden=mode!='gen';$('rbox').hidden=mode!='reason';$('loop').hidden=L<3;
+ $('res').textContent='';$('recap').hidden=L<10;stage('');layout=null;
  renderCard();controls();if(mode=='reason')rIdle();else recompute();ui();save()}
 $('rail').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b&&!b.disabled){enter(+b.dataset.l);$('card').scrollIntoView({block:'start',behavior:reduce?'auto':'smooth'})}});
 $('back').onclick=()=>{if(st.L>1)enter(st.L-1)};
