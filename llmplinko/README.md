@@ -24,7 +24,7 @@ system fonts.
 
 ## How to use
 
-Ten short lessons, each adding one idea and one control to the same board.
+Eleven short lessons, each adding one idea and one control to the same board.
 Lessons unlock one at a time; each has a small "Try" challenge, but you can
 always move on. Progress is remembered in your browser.
 
@@ -43,7 +43,12 @@ always move on. Progress is remembered in your browser.
 9. **Extra effort** — voting (not reasoning) and steps with a checker, compared
    across three scenarios. Each strategy wins somewhere
    and loses somewhere.
-10. **Recap** — everything unlocked, plus where the analogy breaks down.
+10. **One drop** — a support-ticket sorter comparing an ordinary model that
+    writes text (and sometimes writes answers your code can't accept) with a
+    single-drop model limited to fixed valid answers, inspired by TypeSafe's
+    [Jev](https://typesafe.ai/blog/introducing-system-one-models-and-jev).
+    Includes a calibration check: when a model says 90%, how often is it right?
+11. **Recap** — everything unlocked, plus where the analogy breaks down.
 
 ## How it works
 
