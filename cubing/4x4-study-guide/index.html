@@ -115,37 +115,6 @@
     text-align: center;
     line-height: 1.25;
   }
-  .alt {
-    font-family: 'JetBrains Mono', 'Courier New', monospace;
-    font-size: 11.5px;
-    text-align: center;
-    line-height: 1.3;
-    word-spacing: -1px;
-    color: #333;
-    border-top: 1px dashed #e4e4e4;
-    padding-top: 2px;
-    margin-top: 2px;
-  }
-  .alt .tag {
-    display: inline-block;
-    background: #eee;
-    color: #555;
-    border-radius: 2px;
-    padding: 0 4px;
-    font-size: 9.5px;
-    font-weight: 700;
-    letter-spacing: 0.05em;
-    font-family: 'Helvetica Neue', Arial, sans-serif;
-    vertical-align: 1px;
-  }
-  .altnote {
-    font-size: 10.5px;
-    color: #888;
-    font-style: italic;
-    font-family: 'Helvetica Neue', Arial, sans-serif;
-    word-spacing: 0;
-  }
-
   svg.cube { display: block; }
 
   .notation {
@@ -227,9 +196,7 @@
     svg.cube { width: 58px !important; height: 58px !important; }
     .card-name { font-size: 10.5px; }
     .card-alg { font-size: 9.5px; line-height: 1.15; }
-    .mk, .rec, .altnote { font-size: 8px; line-height: 1.15; }
-    .alt { font-size: 8.5px; line-height: 1.15; padding-top: 1px; margin-top: 1px; }
-    .alt .tag { font-size: 7px; }
+    .mk, .rec { font-size: 8px; line-height: 1.15; }
 
     table.trig { font-size: 12px; margin-top: 2px; }
     table.trig th { font-size: 10.5px; padding: 4px 6px; }
@@ -265,6 +232,23 @@
   }
   .subtitle { margin: 0 0 5px; font-size: 12px; line-height: 1.35; }
 
+  .nv {
+    display: inline-block;
+    border: 1px solid #b06a00;
+    color: #8a5200;
+    background: #fff6e5;
+    border-radius: 3px;
+    padding: 0 4px;
+    font-size: 9.5px;
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: 0.02em;
+    text-transform: none;
+    vertical-align: 1px;
+    white-space: nowrap;
+  }
+  .lead a, .steps a { color: #1f5faf; }
+
   .colors {
     display: grid;
     grid-template-columns: auto auto 1fr;
@@ -287,6 +271,7 @@
   @media print {
     .callout { font-size: 9px; padding: 2px 6px; margin-bottom: 3px; line-height: 1.25; border-width: 1.5px; }
     .callout code { font-size: 9px; }
+    .nv { font-size: 7.5px; padding: 0 3px; }
     .colors { padding: 4px 8px; }
     .colors svg { width: 96px; height: 96px; }
     .colors figcaption { font-size: 8.5px; }
@@ -297,13 +282,17 @@
     .steps table.trig td { padding: 2px 6px; }
     .subtitle { font-size: 9.5px; margin-bottom: 3px; }
     #centers { grid-template-columns: repeat(4, 1fr); }
-    #centers svg.cube { width: 66px !important; height: 66px !important; }
-    #edges svg.cube, #last-edges svg.cube { width: 72px !important; height: 72px !important; }
-    /* Page 2: everything parity */
-    .parity { page-break-before: always; break-before: page; }
+    #centers svg.cube { width: 78px !important; height: 78px !important; }
+    #edges svg.cube { width: 84px !important; height: 84px !important; }
+    #last-edges svg.cube { width: 72px !important; height: 72px !important; }
+    /* Page 2: last two edges and everything parity */
+    .l2e { page-break-before: always; break-before: page; }
+    .l2e .subtitle { font-size: 10.5px; }
+    .parity table.trig { font-size: 10.5px; }
+    .parity table.trig th { font-size: 9.5px; padding: 3px 6px; }
     .parity .grid { gap: 5px; }
     .parity .card { padding: 5px; }
-    .parity svg.cube { width: 74px !important; height: 74px !important; }
+    .parity svg.cube { width: 62px !important; height: 62px !important; }
     .parity .card-alg { font-size: 10.5px; }
     .parity .subtitle { font-size: 10.5px; }
   }
@@ -315,8 +304,9 @@
 
   <h1>4x4 — Study Guide</h1>
   <p class="lead">
-    Method, edge and parity algorithms from J Perm; every algorithm and diagram simulator-verified. Solve the centers, pair the edges,
-    then finish with the <a href="../2look-cfop-cheatsheet/">2-Look CFOP sheet</a>. Parity cases are at the end (page 2 in print).
+    Follows SoupTimmy's <a href="https://www.youtube.com/watch?v=5HiCXtFsWF4">How to solve a 4x4 Cube in 2026</a> (youtube.com/watch?v=5HiCXtFsWF4), step by step in the same order,
+    with the spoken moves written out as notation. Anything tagged <span class="nv">not in video</span> is an extra. Every algorithm and diagram is
+    simulator-verified. The 3x3 stage is on the <a href="../2look-cfop-cheatsheet/">2-Look CFOP sheet</a>.
   </p>
 
   <div class="callout">
@@ -329,16 +319,16 @@
   <div class="legend" id="legend"></div>
 
   <!-- ─────────────────────── COLORS ────────────────────── -->
-  <h2>Colors · BOGR</h2>
+  <h2>Colors · BOGR <span class="nv">not in video</span></h2>
   <div class="colors">
     <figure><span id="bogr-left"></span><figcaption>White on the <strong>left</strong>:<br>read <strong>upward</strong> from the front</figcaption></figure>
     <figure><span id="bogr-top"></span><figcaption>Yellow on <strong>top</strong>, from above:<br>read <strong>clockwise</strong> from the front</figcaption></figure>
     <div>
       <div class="bogr" id="bogr-word"></div>
       <ul>
-        <li><strong>B</strong>lue → <strong>O</strong>range → <strong>G</strong>reen → <strong>R</strong>ed, then back to blue. A 4x4 has no fixed centers, so you set this order yourself.</li>
-        <li><strong>Opposites</strong> are two letters apart: blue–green, orange–red. White is always opposite yellow.</li>
-        <li><strong>Check</strong> each side center against the white cross edge next to it: the colors must match.</li>
+        <li><strong>B</strong>lue → <strong>O</strong>range → <strong>G</strong>reen → <strong>R</strong>ed, then back to blue. White is always opposite yellow.</li>
+        <li><strong>The video's way:</strong> no acronym. Hold a solved 3x3 beside the 4x4 and match it: white on the left, blue in front, red underneath.</li>
+        <li><strong>Why it matters:</strong> a 4x4 has no fixed centers, so nothing stops you from building them in the wrong order.</li>
       </ul>
     </div>
   </div>
@@ -348,85 +338,102 @@
     <h2>The solve, in order</h2>
     <table class="trig">
       <thead>
-        <tr><th style="width:21%">Step</th><th style="width:24%">Hold</th><th>Do</th></tr>
+        <tr><th style="width:20%">Step</th><th style="width:8%">Video</th><th style="width:19%">Hold</th><th>Do</th></tr>
       </thead>
       <tbody>
         <tr>
           <td class="tname">1 · White center</td>
+          <td><a href="https://www.youtube.com/watch?v=5HiCXtFsWF4&amp;t=0s">0:00</a></td>
           <td>Any way</td>
-          <td>Make two 1×2 white bars, then join them.</td>
+          <td>Pair white pieces into <strong>bars</strong>, add a third for a <strong>boomerang</strong> (three of four), then bring in the last one.</td>
         </tr>
         <tr>
           <td class="tname">2 · Yellow center</td>
+          <td><a href="https://www.youtube.com/watch?v=5HiCXtFsWF4&amp;t=224s">3:44</a></td>
           <td>White on the bottom</td>
-          <td>Same again on top: bar, second bar, join. Repair white if a turn splits it.</td>
+          <td>Same again on the opposite side. Bringing a piece up splits white, so move the piece aside and turn back down.</td>
         </tr>
         <tr>
-          <td class="tname">3 · Three cross edges</td>
+          <td class="tname">3 · Middle centers</td>
+          <td><a href="https://www.youtube.com/watch?v=5HiCXtFsWF4&amp;t=443s">7:23</a></td>
+          <td>White on the <strong>left</strong></td>
+          <td>Blue first, then red next to it. No algorithms: piece up, move it to the side, back down.</td>
+        </tr>
+        <tr>
+          <td class="tname">4 · Last two centers</td>
+          <td><a href="https://www.youtube.com/watch?v=5HiCXtFsWF4&amp;t=795s">13:15</a></td>
           <td>White on the left</td>
-          <td>Pair three of the four white edges and place them around white, <strong>BOGR</strong> going up. Leave the fourth slot empty: that gap is your working space.</td>
-        </tr>
-        <tr>
-          <td class="tname">4 · Side centers</td>
-          <td>White on the left, gap at up-left</td>
-          <td>Build blue, orange, green and red in <strong>BOGR</strong> order from vertical bars. Finish with the last-two-centers cases below.</td>
+          <td>Green and orange together, with the same moves.</td>
         </tr>
         <tr>
           <td class="tname">5 · Edges</td>
-          <td>White on the bottom, gap at the front</td>
-          <td>Pair and insert the last white edge, then pair the other eight with the edge cases below.</td>
+          <td><a href="https://www.youtube.com/watch?v=5HiCXtFsWF4&amp;t=900s">15:00</a></td>
+          <td>Any side up</td>
+          <td>Pair until all four top and all four bottom edges are done, then the last four, then the last two.</td>
         </tr>
         <tr>
-          <td class="tname">6 · 3x3 stage</td>
+          <td class="tname">6 · Solve like a 3x3</td>
+          <td><a href="https://www.youtube.com/watch?v=5HiCXtFsWF4&amp;t=2014s">33:34</a></td>
+          <td>Your usual way</td>
+          <td><strong>Outer layers only</strong>, and nothing you paired comes apart.</td>
+        </tr>
+        <tr>
+          <td class="tname">7 · Parity</td>
+          <td><a href="https://www.youtube.com/watch?v=5HiCXtFsWF4&amp;t=2078s">34:38</a></td>
           <td>Yellow on top</td>
-          <td>F2L, then 2-look OLL and PLL. Check for <strong>OLL parity</strong> at the yellow cross and <strong>PLL parity</strong> at the last edges.</td>
+          <td><strong>OLL parity</strong> can show up at the yellow cross, <strong>PLL parity</strong> near the end.</td>
         </tr>
       </tbody>
     </table>
   </div>
 
   <!-- ─────────────────────── CENTERS ───────────────────── -->
-  <h2>Step 4 · Last Two Centers</h2>
+  <h2>Steps 1–4 · Centers</h2>
   <p class="subtitle">
-    White on the left, gap at up-left, last two centers on <strong>top</strong> and <strong>front</strong>. First finish the
-    front's left column. Then turn <strong>U</strong> until the top matches a picture; these four cover everything left.
+    One pattern does everything: <strong>up, turn the top, back down</strong>. Turn the top first so the piece coming up lands beside
+    its match. Checkered? Split the two pieces by sending one to a side you aren't using, then join them as a bar.
+    With only two centers left, the first and third pictures are enough: any mix solves in at most two rounds.
   </p>
   <div class="grid" id="centers"></div>
 
   <!-- ─────────────────────── EDGES ─────────────────────── -->
-  <h2>Step 5 · Pair the Edges</h2>
+  <h2>Step 5 · Edges</h2>
   <p class="subtitle">
-    White on the bottom. Bring the two matching pieces to the <strong>front-left</strong> and <strong>front-right</strong> edges.
-    Grey pieces don't matter. These keep the centers, the white cross and every finished pair.
+    Pick any unpaired half in the <strong>middle</strong> layers and find its match. Match on the bottom? Turn the cube over.
+    Match on top? Turn the top until both are in front of you, then use 1 or 2 to bring it down.
+    Now slice so they join, and <strong>before you do anything else</strong> turn the top until an unpaired edge is up front
+    (none on top? turn the cube over). Swap it in, slice back.
   </p>
   <div class="grid" id="edges"></div>
 
+  <div class="l2e">
   <h2>Step 5 · Last Two Edges</h2>
   <p class="subtitle">
-    When only two edges are left unpaired, there's nothing left to swap out. Hold white on the bottom with one at
-    <strong>front-left</strong> and the other at <strong>front-right</strong>. You'll see one of these two.
+    This time you want matching halves <strong>level</strong> with each other. One algorithm does it, with a slice before and after:
+    once if the edges are next to each other, twice if they're far apart.
   </p>
   <div class="grid" id="last-edges"></div>
+  </div>
 
   <!-- ─────────────────────── PARITY ────────────────────── -->
   <div class="parity">
     <h2>Parity — how to spot it</h2>
     <table class="trig">
       <thead>
-        <tr><th style="width:15%">Parity</th><th style="width:24%">When it shows</th><th style="width:36%">What you see</th><th>What to do</th></tr>
+        <tr><th style="width:15%">Parity</th><th style="width:24%">When it shows</th><th style="width:33%">What you see</th><th>What to do</th></tr>
       </thead>
       <tbody>
         <tr>
           <td class="tname"><span class="sw" style="background:#7d3cb5"></span>OLL parity</td>
-          <td>OLL look 1, the yellow cross</td>
-          <td>An <strong>odd</strong> number of good edges: one or three. A 3x3 only ever has zero, two or four.</td>
-          <td>Fix it before the cross. It swaps some top pieces around, which doesn't matter before PLL.</td>
+          <td>The yellow cross, which won't come out however often you do the algorithm</td>
+          <td>An <strong>odd</strong> number of good edges. In the video: a line plus one more, so <strong>three</strong> good and one bad.</td>
+          <td>Hold the bad edge in <strong>front</strong> and do the algorithm. Then carry on as normal.</td>
         </tr>
         <tr>
           <td class="tname"><span class="sw" style="background:#0e7c66"></span>PLL parity</td>
-          <td>PLL look 2, the last edges. The corner look hides it.</td>
-          <td>Exactly <strong>two</strong> edges wrong, or all four wrong but not an H or Z.</td>
-          <td>Do the parity algorithm once. You're left with a normal edge case, or solved.</td>
+          <td>The end of the last layer</td>
+          <td><strong>Two</strong> edges swapped, opposite or next to each other. With SoupTimmy's 3x3 corner check: two good corners and two bad.</td>
+          <td>Yellow on top, <strong>any angle</strong>, do the algorithm once. Then solve it as a normal 3x3.</td>
         </tr>
       </tbody>
     </table>
@@ -438,12 +445,12 @@
     <h2>OLL Parity — at the yellow cross</h2>
     <div class="grid" id="oll-parity"></div>
 
-    <h2>PLL Parity — at the last edges, corners already solved</h2>
+    <h2>PLL Parity — shown with the corners already solved</h2>
     <div class="grid" id="pll-parity"></div>
 
-    <h2>Centers in the wrong place?</h2>
+    <h2>Centers in the wrong place? <span class="nv">not in video</span></h2>
     <p class="subtitle">
-      If BOGR went wrong, a corner will show it. Fix it before the 3x3 stage. Both keep every edge pair together, but scramble
+      If a corner's colors don't fit the centers, two centers are swapped. Fix it before the 3x3 stage. Both keep every edge pair together, but scramble
       the pieces around them.
     </p>
     <div class="grid" id="center-swaps"></div>
@@ -502,12 +509,24 @@ function faceSVG({ face, back, front, left, right }, overlay = '') {
   return svg(out + overlay, 88, '5 5 80 80');
 }
 
+/* Left and front faces side by side (8 columns), middle rows matter.
+   Strips: back face on the far left, right face on the far right. */
+function twoFaceSVG({ face, left, right }) {
+  let out = '';
+  face.forEach((c, i) => { out += rect(9 + (i % 8) * 9, 22 + ((i / 8) | 0) * 9, 9, 9, c); });
+  for (let i = 0; i < 4; i++) {
+    out += rect(3, 22 + i * 9, 5, 9, left[i]) + rect(82, 22 + i * 9, 5, 9, right[i]);
+  }
+  out += `<line x1="45" y1="18" x2="45" y2="62" stroke="${L}" stroke-width="1.6"/>`;
+  return svg(out + text(27, 70, 'LEFT', '#777', 7) + text(63, 70, 'FRONT', '#777', 7));
+}
+
 /* Two centers: top (U) above front (F), 2x2 each, read left→right, back→front / top→bottom */
-function centersSVG({ u, f }) {
+function centersSVG({ u, f, low = 'FRONT' }) {
   let out = '';
   u.forEach((c, i) => { out += rect(29 + (i % 2) * 18, 4 + ((i / 2) | 0) * 18, 18, 18, c); });
   f.forEach((c, i) => { out += rect(29 + (i % 2) * 18, 50 + ((i / 2) | 0) * 18, 18, 18, c); });
-  return svg(out + text(16, 25, 'TOP', '#777', 7) + text(15, 71, 'FRONT', '#777', 7));
+  return svg(out + text(16, 25, 'TOP', '#777', 7) + text(15, 71, low, '#777', low.length > 5 ? 6 : 7));
 }
 
 //──────────────────────────────────────────────
@@ -544,8 +563,10 @@ const TRIGS = [
   { id: 'ollp1',  seq: ['Rw','U2','x','Rw','U2','Rw','U2'], color: '#7d3cb5' },
   { id: 'ollp2',  seq: ["Rw'",'U2','Lw','U2',"Rw'",'U2'], color: '#7d3cb5' },
   { id: 'ollp3',  seq: ['Rw','U2',"Rw'",'U2',"Rw'"], color: '#7d3cb5' },
-  { id: 'flip',   seq: ['R','U',"R'",'F',"R'","F'",'R'], color: '#1f5faf' },
+  { id: 'flip',   seq: ['R','U',"R'","U'","F'",'U','F'], color: '#1f5faf' },
   { id: 'sexy',   seq: ['R','U',"R'","U'"], color: '#c0392b' },
+  { id: 'right',  seq: ['R',"U'","R'"], color: '#b8860b' },
+  { id: 'left',   seq: ["L'",'U','L'], color: '#2e7d32' },
 ];
 
 function hl(alg) {
@@ -568,81 +589,115 @@ function hl(alg) {
 
 //──────────────────────────────────────────────
 // CASE DEFINITIONS
-// alg = primary · alt = alternative for the same picture
+// alg = moves for the picture · nv = not in SoupTimmy's video
 // Every alg is simulator-verified to solve exactly the pictured case.
 //──────────────────────────────────────────────
 
-// Last two centers: top should be orange, front should be blue (white left)
+// Centers: top is the one being built. The first and third are drawn as the last two centers.
 const centers = [
   {
-    name: 'One piece, low',
-    alg: "Rw U Rw'",
-    note: 'Front: bottom right · Top: back left',
-    spec: { u: ['B','O','O','O'], f: ['B','B','B','O'] },
-  },
-  {
-    name: 'One piece, high',
+    name: 'Boomerang, last piece in front',
     alg: "Rw U' Rw'",
-    note: 'Front: top right · Top: front left',
+    note: 'Gap at front left. Bring the piece to top right.',
     spec: { u: ['O','O','B','O'], f: ['B','O','B','B'] },
   },
   {
-    name: 'Bar',
+    name: 'Boomerang, last piece underneath',
+    alg: "Rw2 U' Rw2",
+    note: 'Same hold. Bottom shown as if tipped up to face you.',
+    spec: { u: ['W','W','X','W'], f: ['X','W','X','X'], low: 'BOTTOM' },
+  },
+  {
+    name: 'Two bars',
     alg: "Rw U2 Rw'",
-    note: 'Front: right column · Top: left column',
+    note: 'Line them up underneath each other, on the right.',
     spec: { u: ['B','O','B','O'], f: ['B','O','B','O'] },
   },
   {
-    name: 'Diagonal',
+    name: 'Checkered top',
     alg: "Rw U2 Rw' U Rw U' Rw'",
-    mk: 'bar, U, then one piece high',
-    note: 'Top: back left + front right',
+    mk: 'bars move, U, boomerang move',
+    nv: 'not in video',
     spec: { u: ['B','O','O','B'], f: ['B','O','B','O'] },
   },
 ];
 
-// Edge pairing: front face, with the left and right strips showing the side stickers
-const eface = e => ['X','X','X','X', e[0],'B','B',e[1], e[2],'B','B',e[3], 'X','X','X','X'];
+// Edges: front face. e = halves at up-left, up-right, low-left, low-right; t = the two halves on the top edge
+const eface = (e, t = ['X','X']) => ['X',t[0],t[1],'X', e[0],'B','B',e[1], e[2],'B','B',e[3], 'X','X','X','X'];
 const edges = [
   {
-    name: 'Case 1: different heights',
-    alg: "Uw' R U R' Uw",
-    mk: 'join · swap the pair out · fix centers',
-    note: 'Have an unpaired edge at up-right first. The pair ends at up-left.',
+    name: '1 · Match goes right',
+    alg: "R U' R'",
+    mk: 'middle half is on the left',
+    note: 'Now both are in the middle layers.',
+    spec: { face: eface(['X','X','R','X'], ['X','R']), left: ['X','X','G','X'], right: ['X','X','X','X'], back: ['X','X','G','X'] },
+  },
+  {
+    name: '2 · Match goes left',
+    alg: "L' U L",
+    mk: 'middle half is on the right',
+    note: 'The mirror image of 1.',
+    spec: { face: eface(['X','X','X','R'], ['R','X']), left: ['X','X','X','X'], right: ['X','X','G','X'], back: ['X','G','X','X'] },
+  },
+  {
+    name: '3 · Joins on the right',
+    alg: "Uw' R U' R' Uw",
+    mk: 'slice · swap the pair out · slice back',
+    note: 'Check for an unpaired edge up front after the slice.',
     spec: { face: eface(['R','X','X','G']), left: ['X','G','X','X'], right: ['X','X','R','X'] },
   },
   {
-    name: 'Case 2: same height',
-    alg: "Uw' R U R' F R' F' R Uw",
-    mk: 'slice · flip · slice back',
-    note: 'Nothing on top gets used up, so it works any time.',
-    spec: { face: eface(['R','R','X','X']), left: ['X','G','X','X'], right: ['X','G','X','X'] },
+    name: '4 · Joins on the left',
+    alg: "Uw L' U L Uw'",
+    mk: 'slice · swap the pair out · slice back',
+    note: 'Same check after the slice.',
+    spec: { face: eface(['X','R','G','X']), left: ['X','X','R','X'], right: ['X','G','X','X'] },
+  },
+  {
+    name: '5 · Same level',
+    alg: "R2 Uw2 L' U L Uw2",
+    mk: 'R2 puts them on different levels, then finish like 3 or 4',
+    note: 'They end up far apart, so slice twice. If both were on the upper level, they join at the back: turn the cube around.',
+    spec: { face: eface(['X','X','R','R']), left: ['X','X','G','X'], right: ['X','X','G','X'] },
+  },
+  {
+    name: '6 · Last four edges',
+    alg: "R U' R'",
+    mk: 'do this before you slice',
+    note: 'Top and bottom are full. Hold a third unpaired edge here to lift it to the top, then pair as usual.',
+    spec: { face: eface(['X','R','X','O']), left: ['X','X','X','X'], right: ['X','G','Y','X'] },
   },
 ];
 
 // Last two edges: all four halves matter, so both pairs are colored
-const L2E = "Uw' R U R' F R' F' R Uw";
+const FLIP = "R U R' U' F' U F";
 const lastEdges = [
   {
-    name: 'Same height',
-    alg: L2E,
-    mk: 'slice · flip · slice back',
-    note: 'Matching halves level with each other. Solves both edges at once.',
+    name: 'Next to each other',
+    alg: `Uw' ${FLIP} Uw`,
+    mk: 'slice once · algorithm · slice back',
+    note: 'One at front left, one at front right.',
     spec: { face: eface(['R','R','O','O']), left: ['X','G','Y','X'], right: ['X','G','Y','X'] },
   },
   {
-    name: 'Different heights',
-    alg: "R U R' F R' F' R<br>" + L2E,
-    mk: 'flip the front-right edge, then the same-height alg',
-    note: 'Matching halves on a diagonal. The flip trades the two halves on the right.',
+    name: 'Far apart',
+    alg: `Uw2 ${FLIP} Uw2`,
+    mk: 'slice twice · algorithm · slice twice',
+    note: 'One at front right, one at back left.',
+    two: true,
+    spec: {
+      face: ['X','X','X','X','X','X','X','X', 'O','X','X','X','X','B','B','O', 'R','X','X','X','X','B','B','R', 'X','X','X','X','X','X','X','X'],
+      left: ['X','Y','G','X'], right: ['X','Y','G','X'],
+    },
+  },
+  {
+    name: 'Not level',
+    alg: `R2 y<br>Uw2 ${FLIP} Uw2`,
+    mk: 'R2 levels them, y turns the cube, then far apart',
+    note: 'Matching halves on a diagonal.',
     spec: { face: eface(['R','Y','O','G']), left: ['X','G','Y','X'], right: ['X','O','R','X'] },
-    flip: true,
   },
 ];
-
-// marks the front-right edge whose halves trade places
-const arrowFlip = `${arrowDefs}
-  <line x1="82" y1="34" x2="82" y2="56" stroke="#111" stroke-width="1.8" marker-start="url(#ah)" marker-end="url(#ah)"/>`;
 
 // OLL parity: top face only shows edges; corners come in look 2
 const Dk = 'D', Yl = 'Y';
@@ -658,10 +713,8 @@ const ollParity = [
   {
     name: 'One bad edge',
     alg: OLL_PARITY,
-    mk: "eight wide turns, each followed by U2, then Rw' · x comes after the first U2",
-    note: 'Bad edge at the front → yellow cross done',
-    alt: "2R' U2 2L F2 2L' F2 2R2 U2<br>2R U2 2R' U2 F2 2R2 F2",
-    altNote: 'slices, not wide turns · flips that edge and moves nothing else',
+    mk: "eight wide turns, each with a U2 after it, then Rw'",
+    note: 'Hold the bad edge in front → yellow cross done.',
     edges: { b: 1, l: 1, r: 1, f: 0 },
   },
   {
@@ -669,12 +722,13 @@ const ollParity = [
     alg: OLL_PARITY + "<br>3Fw R U R' U' 3Fw'",
     mk: "OLL parity, then the L-Shape alg (its f = 3Fw)",
     note: 'Good edge on the left → becomes the L-Shape, already at the right angle',
+    nv: 'not in video',
     edges: { b: 0, l: 1, r: 0, f: 0 },
   },
 ];
 
 // PLL parity: corners solved, only edges move
-const PLL_PARITY = "2R2 U2 2R2 Uw2 2R2 Uw2 U2";
+const PLL_PARITY = "2R2 U2 2R2 Uw2 2R2 Uw2 U2";  // the video stops at the last Uw2; U2 lines the top back up
 const UA = "R U' R U R U R U' R' U' R2";
 const UB = "R2 U R U R' U' R' U' R' U R'";
 const Z  = "M' U M2 U M2 U M' U2 M2";
@@ -684,25 +738,23 @@ const pllParity = [
   {
     name: 'Opposite swap',
     alg: PLL_PARITY,
-    mk: 'the PLL parity alg, solved in one go',
+    mk: 'the PLL parity alg, then U2 to line up the top',
     note: 'Two solved edges on the left and right',
-    alt: "2R2 U2 2R2 Uw2 2R2 2U2",
-    altNote: 'last turn is the inner slice · no U2 needed',
     edges: ['G','R','B','O'],
   },
   {
     name: 'Adjacent swap',
     alg: PLL_PARITY + `<br>y ${UB}`,
     mk: 'PLL parity, then y + Ub',
+    nv: 'follow-up not in video',
     note: 'Wrong edges at the front and right',
-    alt: "R2 D' x 2R2 U2 2R2 Uw2 2R2 2U2 x' D R2",
-    altNote: 'one-shot · same angle',
     edges: ['R','B','G','O'],
   },
   {
     name: 'Cross-over cycle',
     alg: PLL_PARITY + `<br>${UB}`,
     mk: 'PLL parity, then Ub',
+    nv: 'follow-up not in video',
     note: 'All four wrong. Front and left hold their opposite color.',
     edges: ['G','B','O','R'],
   },
@@ -710,6 +762,7 @@ const pllParity = [
     name: 'Round cycle, clockwise',
     alg: PLL_PARITY + `<br>y ${Z} U'`,
     mk: "PLL parity, then y + Z, then U'",
+    nv: 'follow-up not in video',
     note: 'Each edge belongs one side further clockwise',
     edges: ['O','B','R','G'],
   },
@@ -717,6 +770,7 @@ const pllParity = [
     name: 'Round cycle, counter-clockwise',
     alg: PLL_PARITY + `<br>${Z} U'`,
     mk: "PLL parity, then Z, then U'",
+    nv: 'follow-up not in video',
     note: 'Each edge belongs one side further counter-clockwise',
     edges: ['R','G','O','B'],
   },
@@ -756,9 +810,8 @@ function cardHTML(c, pic) {
         ${pic}
       </div>
       <div class="card-alg">${hl(c.alg)}</div>
-      ${c.mk ? `<div class="mk">${c.mk}</div>` : ''}
+      ${c.mk || c.nv ? `<div class="mk">${c.mk || ''}${c.nv ? ` <span class="nv">${c.nv}</span>` : ''}</div>` : ''}
       ${c.note ? `<div class="rec">${c.note}</div>` : ''}
-      ${c.alt ? `<div class="alt"><span class="tag">ALT</span> ${hl(c.alt)}${c.altNote ? ` <span class="altnote">· ${c.altNote}</span>` : ''}</div>` : ''}
     </div>`;
 }
 const render = (id, cases, pic) => {
@@ -769,7 +822,9 @@ function renderLegend() {
   const chip = (name, moves, color) =>
     `<span class="lg" style="color:${color}">${name}</span>${moves ? ` <code>${moves}</code>` : ''}`;
   document.getElementById('legend').innerHTML = `<strong>Block colors:</strong> ` + [
-    chip('edge flip', "R U R' F R' F' R", '#1f5faf'),
+    chip('match goes right', "R U' R'", '#b8860b'),
+    chip('match goes left', "L' U L", '#2e7d32'),
+    chip('last two edges', "R U R' U' F' U F", '#1f5faf'),
     chip('sexy', "R U R' U'", '#c0392b'),
     chip('OLL parity', '', '#7d3cb5'),
     chip('PLL parity', '2R2 U2 2R2 Uw2 2R2 Uw2', '#0e7c66'),
@@ -782,7 +837,7 @@ document.getElementById('bogr-top').innerHTML  = svg(bogrTop, 104);
 document.getElementById('bogr-word').innerHTML = BOGR.map(c => `<span style="color:${COL[c]}">${c}</span>`).join('');
 render('centers',      centers,     c => centersSVG(c.spec));
 render('edges',        edges,       c => faceSVG(c.spec));
-render('last-edges',   lastEdges,   c => faceSVG(c.spec, c.flip ? arrowFlip : ''));
+render('last-edges',   lastEdges,   c => c.two ? twoFaceSVG(c.spec) : faceSVG(c.spec));
 render('oll-parity',   ollParity,   c => faceSVG(ollSpec(c.edges)));
 render('pll-parity',   pllParity,   c => faceSVG(pllSpec(c.edges), pllArrows(c.edges)));
 render('center-swaps', centerSwaps, () => '');
