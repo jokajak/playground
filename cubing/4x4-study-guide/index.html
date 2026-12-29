@@ -117,16 +117,6 @@
   }
   svg.cube { display: block; }
 
-  .notation {
-    font-size: 11.5px;
-    color: #555;
-    padding: 6px 9px;
-    background: #f7f7f7;
-    border-radius: 4px;
-    margin-top: 10px;
-    line-height: 1.45;
-  }
-
   table.trig {
     width: 100%;
     border-collapse: collapse;
@@ -201,12 +191,6 @@
     table.trig { font-size: 12px; margin-top: 2px; }
     table.trig th { font-size: 10.5px; padding: 4px 6px; }
     table.trig td { padding: 4px 6px; line-height: 1.25; }
-    .notation {
-      font-size: 10.5px;
-      padding: 5px 7px;
-      margin-top: 8px;
-      line-height: 1.3;
-    }
   }
   .no-print {
     position: fixed; top: 8px; right: 8px;
@@ -217,19 +201,26 @@
   }
 
   /* ── 4x4 additions ── */
-  .callout {
-    font-size: 11.5px;
-    border: 2px solid var(--ink);
-    border-radius: 4px;
-    padding: 4px 9px;
-    margin-bottom: 6px;
-    line-height: 1.4;
+  .moves {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 6px;
   }
-  .callout code {
+  .move {
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 4px 3px 5px;
+    text-align: center;
+    page-break-inside: avoid;
+  }
+  .move svg { display: inline-block; vertical-align: top; margin-bottom: 2px; width: 100%; max-width: 76px; height: auto; }
+  .move-name, .key code, .subtitle code, .steps code {
     font-family: 'JetBrains Mono', 'Courier New', monospace;
-    font-size: 11.5px;
     font-weight: 700;
   }
+  .move-name { font-size: 15px; line-height: 1.15; }
+  .move-cap { font-size: 10.5px; color: #666; line-height: 1.2; }
+  .key { font-size: 12px; line-height: 1.4; margin: 5px 0 6px; }
   .subtitle { margin: 0 0 5px; font-size: 12px; line-height: 1.35; }
 
   .nv {
@@ -266,24 +257,30 @@
   @media (max-width: 640px) {
     .colors { grid-template-columns: 1fr 1fr; }
     .colors > div { grid-column: 1 / -1; }
+    .moves { grid-template-columns: repeat(4, 1fr); }
     table.trig td.tname { white-space: normal; }
   }
   @media print {
-    .callout { font-size: 9px; padding: 2px 6px; margin-bottom: 3px; line-height: 1.25; border-width: 1.5px; }
-    .callout code { font-size: 9px; }
+    .moves { gap: 3px; }
+    .move { display: flex; align-items: center; gap: 3px; padding: 2px; text-align: left; }
+    .move svg { flex: none; width: 46px; height: 43.4px; margin: 0; }
+    .move-name { font-size: 10.5px; }
+    .move-cap { font-size: 7.5px; line-height: 1.1; }
+    .key { font-size: 9px; line-height: 1.25; margin: 3px 0; }
     .nv { font-size: 7.5px; padding: 0 3px; }
     .colors { padding: 4px 8px; }
     .colors svg { width: 96px; height: 96px; }
     .colors figcaption { font-size: 8.5px; }
-    .colors ul { font-size: 10px; line-height: 1.3; }
+    .colors ul { font-size: 9px; line-height: 1.3; }
     .bogr { font-size: 20px; }
-    .steps table.trig { font-size: 10px; }
+    .steps table.trig { font-size: 9.5px; }
     .steps table.trig th { font-size: 9px; padding: 2px 6px; }
     .steps table.trig td { padding: 2px 6px; }
+    .steps table.trig code { font-size: 9px; padding: 0 2px; }
     .subtitle { font-size: 9.5px; margin-bottom: 3px; }
     #centers { grid-template-columns: repeat(4, 1fr); }
-    #centers svg.cube { width: 78px !important; height: 78px !important; }
-    #edges svg.cube { width: 84px !important; height: 84px !important; }
+    #centers svg.cube { width: 68px !important; height: 68px !important; }
+    #edges svg.cube { width: 66px !important; height: 66px !important; }
     #last-edges svg.cube { width: 72px !important; height: 72px !important; }
     /* Page 2: last two edges and everything parity */
     .l2e { page-break-before: always; break-before: page; }
@@ -309,12 +306,16 @@
     simulator-verified. The 3x3 stage is on the <a href="../2look-cfop-cheatsheet/">2-Look CFOP sheet</a>.
   </p>
 
-  <div class="callout">
-    <strong>Read this first.</strong>
-    <code>Rw</code> = the <strong>two</strong> right layers together ·
-    <code>2R</code> = <strong>only</strong> the inner slice, second layer from the right ·
-    <code>R</code> = the outer layer alone. Mixing them up breaks the parity algorithms.
-  </div>
+  <!-- ─────────────────────── MOVES ─────────────────────── -->
+  <h2>Move notation <span class="nv">not in video</span></h2>
+  <div class="moves" id="moves"></div>
+  <p class="key">
+    <strong>Don't mix up <code>R</code>, <code>Rw</code> and <code>2R</code>:</strong> that breaks the parity algorithms.
+    The marks go on any move, so <code>2R2</code> is the inner slice turned twice and <code>Uw'</code> is two top layers to the right.
+    <strong>Using the 2-Look sheet on a 4x4:</strong> its lowercase <code>r</code> <code>f</code> become <strong>three</strong> layers, like <code>3Fw</code>,
+    and its <code>M</code> <code>S</code> move <strong>both</strong> inner slices.
+    <strong>Strips around a flat picture</strong> are the stickers facing that side.
+  </p>
 
   <div class="legend" id="legend"></div>
 
@@ -338,7 +339,7 @@
     <h2>The solve, in order</h2>
     <table class="trig">
       <thead>
-        <tr><th style="width:20%">Step</th><th style="width:8%">Video</th><th style="width:19%">Hold</th><th>Do</th></tr>
+        <tr><th style="width:16%">Step</th><th style="width:7%">Video</th><th style="width:15%">Hold</th><th>Do</th></tr>
       </thead>
       <tbody>
         <tr>
@@ -351,13 +352,13 @@
           <td class="tname">2 · Yellow center</td>
           <td><a href="https://www.youtube.com/watch?v=5HiCXtFsWF4&amp;t=224s">3:44</a></td>
           <td>White on the bottom</td>
-          <td>Same again on the opposite side. Bringing a piece up splits white, so move the piece aside and turn back down.</td>
+          <td>Same again on the opposite side. Bringing a piece up splits white, so move it aside and turn back down.</td>
         </tr>
         <tr>
           <td class="tname">3 · Middle centers</td>
           <td><a href="https://www.youtube.com/watch?v=5HiCXtFsWF4&amp;t=443s">7:23</a></td>
           <td>White on the <strong>left</strong></td>
-          <td>Blue first, then red next to it. No algorithms: piece up, move it to the side, back down.</td>
+          <td>Blue first, then red next to it. No algorithms: piece up (<code>Rw</code>), move it to the side (<code>U</code>), back down (<code>Rw'</code>).</td>
         </tr>
         <tr>
           <td class="tname">4 · Last two centers</td>
@@ -390,9 +391,9 @@
   <!-- ─────────────────────── CENTERS ───────────────────── -->
   <h2>Steps 1–4 · Centers</h2>
   <p class="subtitle">
-    One pattern does everything: <strong>up, turn the top, back down</strong>. Turn the top first so the piece coming up lands beside
+    One pattern does everything: <strong>up</strong> (<code>Rw</code>), <strong>turn the top</strong> (<code>U</code>, <code>U'</code> or <code>U2</code>), <strong>back down</strong> (<code>Rw'</code>). Turn the top first so the piece coming up lands beside
     its match. Checkered? Split the two pieces by sending one to a side you aren't using, then join them as a bar.
-    With only two centers left, the first and third pictures are enough: any mix solves in at most two rounds.
+    With two centers left, the first and third pictures are enough: any mix takes at most two rounds.
   </p>
   <div class="grid" id="centers"></div>
 
@@ -401,7 +402,7 @@
   <p class="subtitle">
     Pick any unpaired half in the <strong>middle</strong> layers and find its match. Match on the bottom? Turn the cube over.
     Match on top? Turn the top until both are in front of you, then use 1 or 2 to bring it down.
-    Now slice so they join, and <strong>before you do anything else</strong> turn the top until an unpaired edge is up front
+    Now slice so they join (<code>Uw'</code> on the right, <code>Uw</code> on the left), and <strong>before you do anything else</strong> turn the top until an unpaired edge is up front
     (none on top? turn the cube over). Swap it in, slice back.
   </p>
   <div class="grid" id="edges"></div>
@@ -410,7 +411,7 @@
   <h2>Step 5 · Last Two Edges</h2>
   <p class="subtitle">
     This time you want matching halves <strong>level</strong> with each other. One algorithm does it, with a slice before and after:
-    once if the edges are next to each other, twice if they're far apart.
+    once (<code>Uw'</code>, then <code>Uw</code>) if the edges are next to each other, twice (<code>Uw2</code> both times) if they're far apart.
   </p>
   <div class="grid" id="last-edges"></div>
   </div>
@@ -454,20 +455,6 @@
       the pieces around them.
     </p>
     <div class="grid" id="center-swaps"></div>
-  </div>
-
-  <div class="notation">
-    <strong>Notation:</strong>
-    R L U D F B = clockwise turn of the outer layer ·
-    <strong>'</strong> = counter-clockwise ·
-    <strong>2</strong> after a letter = 180° ·
-    <strong>Rw Lw Uw</strong> = two layers (outer + the slice beside it) ·
-    <strong>2R 2L 2U</strong> = inner slice alone, turning the same way as R L U ·
-    <strong>x y</strong> = whole-cube rotation (x follows R, y follows U)
-    &nbsp;|&nbsp; <strong>Using the 2-Look sheet on a 4x4:</strong> its lowercase <strong>r f</strong> become <strong>three</strong>
-    layers (outer + both inner slices), and <strong>M S</strong> move <strong>both</strong> inner slices together.
-    &nbsp;|&nbsp; <strong>Yellow squares</strong> = sticker facing top.
-    <strong>Strips around the perimeter</strong> = stickers facing that side.
   </div>
 </div>
 
@@ -528,6 +515,65 @@ function centersSVG({ u, f, low = 'FRONT' }) {
   f.forEach((c, i) => { out += rect(29 + (i % 2) * 18, 50 + ((i / 2) | 0) * 18, 18, 18, c); });
   return svg(out + text(16, 25, 'TOP', '#777', 7) + text(15, 71, low, '#777', low.length > 5 ? 6 : 7));
 }
+
+//──────────────────────────────────────────────
+// Move notation pictures: a cube seen from the front, a little from above and the right.
+// x runs right, y up, d back; each 0–4. ax = the axis the move turns around,
+// on = which layers move (counted along x, y or d), back = turns against R, U or F.
+//──────────────────────────────────────────────
+const at3 = (x, y, d) => [3 + 10 * x + 6 * d, 63 - 10 * y - 5 * d];
+const ON = '#8cc4ff', OFF = '#e9e9e9';
+const pts = a => a.map(p => p.map(v => +v.toFixed(1)).join(',')).join(' ');
+
+function moveSVG({ ax, on, back, twice }) {
+  let out = '';
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) {
+    const cell = (cube, corners) => {
+      const fill = on.includes(cube['xyd'.indexOf(ax)]) ? ON : OFF;
+      out += `<polygon points="${pts(corners.map(c => at3(...c)))}" fill="${fill}" stroke="${L}" stroke-width="0.6" stroke-linejoin="round"/>`;
+    };
+    cell([i, j, 0], [[i, j, 0], [i + 1, j, 0], [i + 1, j + 1, 0], [i, j + 1, 0]]);   // front
+    cell([i, 3, j], [[i, 4, j], [i + 1, 4, j], [i + 1, 4, j + 1], [i, 4, j + 1]]);   // top
+    cell([3, i, j], [[4, i, j], [4, i + 1, j], [4, i + 1, j + 1], [4, i, j + 1]]);   // right
+  }
+  // Arrow over two faces, along the middle of the layers that move
+  const m = on.reduce((a, b) => a + b, 0) / on.length + 0.5;
+  let path = {
+    x: [[m, 0.5, 0], [m, 4, 0], [m, 4, 3.4]],     // R: up the front, back over the top
+    y: [[4, m, 3.4], [4, m, 0], [0.5, m, 0]],     // U: along the right side, then left across the front
+    d: [[0.5, 4, m], [4, 4, m], [4, 0.5, m]],     // F: right across the top, then down the right side
+  }[ax].map(p => at3(...p));
+  if (back) path.reverse();
+  const [a, b, c] = path;
+  const len = Math.hypot(c[0] - b[0], c[1] - b[1]);
+  const u = [(c[0] - b[0]) / len, (c[1] - b[1]) / len];
+  const head = t => {                             // arrowhead with its tip t units before the end
+    const p = [c[0] - u[0] * t, c[1] - u[1] * t], q = [p[0] - u[0] * 7, p[1] - u[1] * 7];
+    return `<polygon class="head" points="${pts([p, [q[0] - u[1] * 3.6, q[1] + u[0] * 3.6], [q[0] + u[1] * 3.6, q[1] - u[0] * 3.6]])}" fill="#111"/>`;
+  };
+  const tail = [c[0] - u[0] * 5, c[1] - u[1] * 5];
+  out += `<polyline class="arrow" points="${pts([a, b, tail])}" fill="none" stroke="#111" stroke-width="2.4" stroke-linejoin="round"/>`;
+  return `<svg viewBox="0 0 70 66">${out}${head(0)}${twice ? head(7) : ''}</svg>`;
+}
+
+const moves = [
+  { name: 'R',   cap: 'right layer, up',              ax: 'x', on: [3] },
+  { name: 'L',   cap: 'left layer, down',             ax: 'x', on: [0], back: true },
+  { name: 'U',   cap: 'top layer, left',       ax: 'y', on: [3] },
+  { name: 'D',   cap: 'bottom layer, right',   ax: 'y', on: [0], back: true },
+  { name: 'F',   cap: 'front layer, clockwise',       ax: 'd', on: [0] },
+  { name: 'B',   cap: 'back layer, like F\'', ax: 'd', on: [3], back: true },
+  { name: "R'",  cap: "' = the other way",    ax: 'x', on: [3], back: true },
+  { name: 'R2',  cap: '2 = turn it twice', ax: 'x', on: [3], twice: true },
+  { name: 'Rw',  cap: 'two right layers, up',         ax: 'x', on: [2, 3] },
+  { name: 'Lw',  cap: 'two left layers, down',        ax: 'x', on: [0, 1], back: true },
+  { name: 'Uw',  cap: 'two top layers, left',  ax: 'y', on: [2, 3] },
+  { name: '3Fw', cap: 'three front layers, clockwise', ax: 'd', on: [0, 1, 2] },
+  { name: '2R',  cap: 'only the inner slice, up',     ax: 'x', on: [2] },
+  { name: 'M',   cap: 'both inner slices, down',      ax: 'x', on: [1, 2], back: true },
+  { name: 'x',   cap: 'whole cube, like R',           ax: 'x', on: [0, 1, 2, 3] },
+  { name: 'y',   cap: 'whole cube, like U',           ax: 'y', on: [0, 1, 2, 3] },
+];
 
 //──────────────────────────────────────────────
 // BOGR diagrams
@@ -832,6 +878,8 @@ function renderLegend() {
 }
 
 renderLegend();
+document.getElementById('moves').innerHTML = moves.map(m =>
+  `<div class="move">${moveSVG(m)}<div><div class="move-name">${m.name}</div><div class="move-cap">${m.cap}</div></div></div>`).join('');
 document.getElementById('bogr-left').innerHTML = svg(bogrLeft, 104);
 document.getElementById('bogr-top').innerHTML  = svg(bogrTop, 104);
 document.getElementById('bogr-word').innerHTML = BOGR.map(c => `<span style="color:${COL[c]}">${c}</span>`).join('');

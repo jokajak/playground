@@ -11,8 +11,9 @@ with the moves he describes written out as notation. Anything on the page that
 isn't in the video, like the BOGR acronym, is tagged **not in video**. Every
 algorithm is simulator-verified to do exactly what its picture shows.
 
-`Rw` means the two right layers; `2R` means the inner slice alone. The parity
-algorithms break if those are mixed up.
+Every move the page uses has a small picture near the top, showing which layers
+turn and which way. `Rw` means the two right layers; `2R` means the inner slice
+alone. The parity algorithms break if those are mixed up.
 
 ## Use it
 
