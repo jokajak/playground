@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>4x4 Study Guide — Centers, Edges &amp; Parity</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --y: #FFE800;
+    --d: #3a3a3a;
+    --ink: #111;
+    --rule: #ddd;
+    --line: #1a1a1a;
+  }
+
+  @page { size: Letter portrait; margin: 9mm; }
+
+  body {
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 13.5px;
+    color: var(--ink);
+    background: #fff;
+    line-height: 1.3;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .page { max-width: 960px; margin: 0 auto; padding: 8px; }
+
+  h1 {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    border-bottom: 3px solid var(--ink);
+    padding-bottom: 5px;
+    margin-bottom: 6px;
+  }
+  .lead { font-size: 12px; color: #555; margin-bottom: 5px; line-height: 1.3; }
+
+  .legend {
+    font-size: 11.5px;
+    color: #444;
+    background: #f7f7f7;
+    border-radius: 4px;
+    padding: 4px 9px;
+    margin-bottom: 6px;
+    line-height: 1.4;
+  }
+  .legend code {
+    font-family: 'JetBrains Mono', 'Courier New', monospace;
+    font-size: 11px;
+  }
+  .lg { font-weight: 700; }
+
+  h2 {
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: white;
+    background: var(--ink);
+    padding: 3px 9px;
+    margin: 6px 0 4px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 6px;
+  }
+
+  .card {
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 6px 6px 6px;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    page-break-inside: avoid;
+  }
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .card-name {
+    font-size: 13.5px;
+    font-weight: 700;
+    text-align: right;
+    max-width: 6em;
+  }
+  .card-alg {
+    font-family: 'JetBrains Mono', 'Courier New', monospace;
+    font-size: 12.5px;
+    text-align: center;
+    line-height: 1.25;
+    word-spacing: -1px;
+  }
+  .tg { font-weight: 700; }
+  .mk {
+    font-size: 10.5px;
+    color: #777;
+    text-align: center;
+    line-height: 1.25;
+  }
+  .rec {
+    font-size: 10.5px;
+    color: #888;
+    font-style: italic;
+    text-align: center;
+    line-height: 1.25;
+  }
+  .alt {
+    font-family: 'JetBrains Mono', 'Courier New', monospace;
+    font-size: 11.5px;
+    text-align: center;
+    line-height: 1.3;
+    word-spacing: -1px;
+    color: #333;
+    border-top: 1px dashed #e4e4e4;
+    padding-top: 2px;
+    margin-top: 2px;
+  }
+  .alt .tag {
+    display: inline-block;
+    background: #eee;
+    color: #555;
+    border-radius: 2px;
+    padding: 0 4px;
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    vertical-align: 1px;
+  }
+  .altnote {
+    font-size: 10.5px;
+    color: #888;
+    font-style: italic;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    word-spacing: 0;
+  }
+
+  svg.cube { display: block; }
+
+  .notation {
+    font-size: 11.5px;
+    color: #555;
+    padding: 6px 9px;
+    background: #f7f7f7;
+    border-radius: 4px;
+    margin-top: 10px;
+    line-height: 1.45;
+  }
+
+  table.trig {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    margin-top: 3px;
+  }
+  table.trig th {
+    background: #333;
+    color: #fff;
+    text-align: left;
+    padding: 4px 7px;
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  table.trig td {
+    border: 1px solid var(--rule);
+    padding: 5px 7px;
+    vertical-align: top;
+  }
+  table.trig td.tname { font-weight: 700; white-space: nowrap; }
+  table.trig code {
+    font-family: 'JetBrains Mono', 'Courier New', monospace;
+    font-size: 12.5px;
+    background: #f2f2f2;
+    padding: 1px 4px;
+    border-radius: 2px;
+    white-space: nowrap;
+  }
+  table.trig .fkey { color: #b03030; font-weight: 700; }
+  table.trig tbody tr:nth-child(even) { background: #fafafa; }
+  .sw {
+    display: inline-block;
+    width: 8px; height: 8px;
+    border-radius: 2px;
+    margin-right: 4px;
+  }
+
+  @media print {
+    body { font-size: 12.5px; }
+    .no-print { display: none; }
+
+    /* Page 1: colors, step order, centers, edges */
+    h1 {
+      font-size: 16px;
+      border-bottom-width: 2px;
+      padding-bottom: 2px;
+      margin-bottom: 3px;
+    }
+    .lead { font-size: 9px; margin-bottom: 3px; line-height: 1.2; }
+    .legend {
+      font-size: 8.5px;
+      padding: 2px 6px;
+      margin-bottom: 3px;
+      line-height: 1.2;
+    }
+    .legend code { font-size: 8px; }
+    h2 {
+      font-size: 10px;
+      padding: 2px 7px;
+      margin: 3px 0 2px;
+    }
+
+    .grid { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 3px; }
+    .card { padding: 3px; gap: 0px; }
+    .card-head { gap: 5px; }
+    svg.cube { width: 58px !important; height: 58px !important; }
+    .card-name { font-size: 10.5px; }
+    .card-alg { font-size: 9.5px; line-height: 1.15; }
+    .mk, .rec, .altnote { font-size: 8px; line-height: 1.15; }
+    .alt { font-size: 8.5px; line-height: 1.15; padding-top: 1px; margin-top: 1px; }
+    .alt .tag { font-size: 7px; }
+
+    table.trig { font-size: 12px; margin-top: 2px; }
+    table.trig th { font-size: 10.5px; padding: 4px 6px; }
+    table.trig td { padding: 4px 6px; line-height: 1.25; }
+    .notation {
+      font-size: 10.5px;
+      padding: 5px 7px;
+      margin-top: 8px;
+      line-height: 1.3;
+    }
+  }
+  .no-print {
+    position: fixed; top: 8px; right: 8px;
+    background: #1a1a1a; color: white;
+    border: 0; padding: 6px 12px;
+    cursor: pointer; border-radius: 4px;
+    font-size: 12px;
+  }
+
+  /* ── 4x4 additions ── */
+  .callout {
+    font-size: 11.5px;
+    border: 2px solid var(--ink);
+    border-radius: 4px;
+    padding: 4px 9px;
+    margin-bottom: 6px;
+    line-height: 1.4;
+  }
+  .callout code {
+    font-family: 'JetBrains Mono', 'Courier New', monospace;
+    font-size: 11.5px;
+    font-weight: 700;
+  }
+  .subtitle { margin: 0 0 5px; font-size: 12px; line-height: 1.35; }
+
+  .colors {
+    display: grid;
+    grid-template-columns: auto auto 1fr;
+    gap: 6px 16px;
+    align-items: center;
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 6px 10px;
+  }
+  .colors figure { text-align: center; }
+  .colors figcaption { font-size: 10.5px; color: #777; line-height: 1.25; }
+  .bogr { font-size: 26px; font-weight: 800; letter-spacing: 0.12em; line-height: 1.1; }
+  .bogr span { -webkit-text-stroke: 0.4px #111; }
+  .colors ul { margin: 3px 0 0 16px; font-size: 12px; line-height: 1.4; }
+  @media (max-width: 640px) {
+    .colors { grid-template-columns: 1fr 1fr; }
+    .colors > div { grid-column: 1 / -1; }
+    table.trig td.tname { white-space: normal; }
+  }
+  @media print {
+    .callout { font-size: 9px; padding: 2px 6px; margin-bottom: 3px; line-height: 1.25; border-width: 1.5px; }
+    .callout code { font-size: 9px; }
+    .colors { padding: 4px 8px; }
+    .colors svg { width: 96px; height: 96px; }
+    .colors figcaption { font-size: 8.5px; }
+    .colors ul { font-size: 10px; line-height: 1.3; }
+    .bogr { font-size: 20px; }
+    .steps table.trig { font-size: 10px; }
+    .steps table.trig th { font-size: 9px; padding: 2px 6px; }
+    .steps table.trig td { padding: 2px 6px; }
+    .subtitle { font-size: 9.5px; margin-bottom: 3px; }
+    #centers { grid-template-columns: repeat(4, 1fr); }
+    #centers svg.cube { width: 66px !important; height: 66px !important; }
+    #edges svg.cube, #last-edges svg.cube { width: 72px !important; height: 72px !important; }
+    /* Page 2: everything parity */
+    .parity { page-break-before: always; break-before: page; }
+    .parity .grid { gap: 5px; }
+    .parity .card { padding: 5px; }
+    .parity svg.cube { width: 74px !important; height: 74px !important; }
+    .parity .card-alg { font-size: 10.5px; }
+    .parity .subtitle { font-size: 10.5px; }
+  }
+</style>
+</head>
+<body>
+<button class="no-print" onclick="window.print()">🖨 Print</button>
+<div class="page">
+
+  <h1>4x4 — Study Guide</h1>
+  <p class="lead">
+    Method, edge and parity algorithms from J Perm; every algorithm and diagram simulator-verified. Solve the centers, pair the edges,
+    then finish with the <a href="../2look-cfop-cheatsheet/">2-Look CFOP sheet</a>. Parity cases are at the end (page 2 in print).
+  </p>
+
+  <div class="callout">
+    <strong>Read this first.</strong>
+    <code>Rw</code> = the <strong>two</strong> right layers together ·
+    <code>2R</code> = <strong>only</strong> the inner slice, second layer from the right ·
+    <code>R</code> = the outer layer alone. Mixing them up breaks the parity algorithms.
+  </div>
+
+  <div class="legend" id="legend"></div>
+
+  <!-- ─────────────────────── COLORS ────────────────────── -->
+  <h2>Colors · BOGR</h2>
+  <div class="colors">
+    <figure><span id="bogr-left"></span><figcaption>White on the <strong>left</strong>:<br>read <strong>upward</strong> from the front</figcaption></figure>
+    <figure><span id="bogr-top"></span><figcaption>Yellow on <strong>top</strong>, from above:<br>read <strong>clockwise</strong> from the front</figcaption></figure>
+    <div>
+      <div class="bogr" id="bogr-word"></div>
+      <ul>
+        <li><strong>B</strong>lue → <strong>O</strong>range → <strong>G</strong>reen → <strong>R</strong>ed, then back to blue. A 4x4 has no fixed centers, so you set this order yourself.</li>
+        <li><strong>Opposites</strong> are two letters apart: blue–green, orange–red. White is always opposite yellow.</li>
+        <li><strong>Check</strong> each side center against the white cross edge next to it: the colors must match.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ─────────────────────── ORDER ─────────────────────── -->
+  <div class="steps">
+    <h2>The solve, in order</h2>
+    <table class="trig">
+      <thead>
+        <tr><th style="width:21%">Step</th><th style="width:24%">Hold</th><th>Do</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="tname">1 · White center</td>
+          <td>Any way</td>
+          <td>Make two 1×2 white bars, then join them.</td>
+        </tr>
+        <tr>
+          <td class="tname">2 · Yellow center</td>
+          <td>White on the bottom</td>
+          <td>Same again on top: bar, second bar, join. Repair white if a turn splits it.</td>
+        </tr>
+        <tr>
+          <td class="tname">3 · Three cross edges</td>
+          <td>White on the left</td>
+          <td>Pair three of the four white edges and place them around white, <strong>BOGR</strong> going up. Leave the fourth slot empty: that gap is your working space.</td>
+        </tr>
+        <tr>
+          <td class="tname">4 · Side centers</td>
+          <td>White on the left, gap at up-left</td>
+          <td>Build blue, orange, green and red in <strong>BOGR</strong> order from vertical bars. Finish with the last-two-centers cases below.</td>
+        </tr>
+        <tr>
+          <td class="tname">5 · Edges</td>
+          <td>White on the bottom, gap at the front</td>
+          <td>Pair and insert the last white edge, then pair the other eight with the edge cases below.</td>
+        </tr>
+        <tr>
+          <td class="tname">6 · 3x3 stage</td>
+          <td>Yellow on top</td>
+          <td>F2L, then 2-look OLL and PLL. Check for <strong>OLL parity</strong> at the yellow cross and <strong>PLL parity</strong> at the last edges.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ─────────────────────── CENTERS ───────────────────── -->
+  <h2>Step 4 · Last Two Centers</h2>
+  <p class="subtitle">
+    White on the left, gap at up-left, last two centers on <strong>top</strong> and <strong>front</strong>. First finish the
+    front's left column. Then turn <strong>U</strong> until the top matches a picture; these four cover everything left.
+  </p>
+  <div class="grid" id="centers"></div>
+
+  <!-- ─────────────────────── EDGES ─────────────────────── -->
+  <h2>Step 5 · Pair the Edges</h2>
+  <p class="subtitle">
+    White on the bottom. Bring the two matching pieces to the <strong>front-left</strong> and <strong>front-right</strong> edges.
+    Grey pieces don't matter. These keep the centers, the white cross and every finished pair.
+  </p>
+  <div class="grid" id="edges"></div>
+
+  <h2>Step 5 · Last Two Edges</h2>
+  <p class="subtitle">
+    When only two edges are left unpaired, there's nothing left to swap out. Hold white on the bottom with one at
+    <strong>front-left</strong> and the other at <strong>front-right</strong>. You'll see one of these two.
+  </p>
+  <div class="grid" id="last-edges"></div>
+
+  <!-- ─────────────────────── PARITY ────────────────────── -->
+  <div class="parity">
+    <h2>Parity — how to spot it</h2>
+    <table class="trig">
+      <thead>
+        <tr><th style="width:15%">Parity</th><th style="width:24%">When it shows</th><th style="width:36%">What you see</th><th>What to do</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="tname"><span class="sw" style="background:#7d3cb5"></span>OLL parity</td>
+          <td>OLL look 1, the yellow cross</td>
+          <td>An <strong>odd</strong> number of good edges: one or three. A 3x3 only ever has zero, two or four.</td>
+          <td>Fix it before the cross. It swaps some top pieces around, which doesn't matter before PLL.</td>
+        </tr>
+        <tr>
+          <td class="tname"><span class="sw" style="background:#0e7c66"></span>PLL parity</td>
+          <td>PLL look 2, the last edges. The corner look hides it.</td>
+          <td>Exactly <strong>two</strong> edges wrong, or all four wrong but not an H or Z.</td>
+          <td>Do the parity algorithm once. You're left with a normal edge case, or solved.</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="subtitle" style="margin-top:5px">
+      Each one turns up in about half of solves, independently, so about a quarter have both.
+      Parity is part of the puzzle, not a mistake in your solve.
+    </p>
+
+    <h2>OLL Parity — at the yellow cross</h2>
+    <div class="grid" id="oll-parity"></div>
+
+    <h2>PLL Parity — at the last edges, corners already solved</h2>
+    <div class="grid" id="pll-parity"></div>
+
+    <h2>Centers in the wrong place?</h2>
+    <p class="subtitle">
+      If BOGR went wrong, a corner will show it. Fix it before the 3x3 stage. Both keep every edge pair together, but scramble
+      the pieces around them.
+    </p>
+    <div class="grid" id="center-swaps"></div>
+  </div>
+
+  <div class="notation">
+    <strong>Notation:</strong>
+    R L U D F B = clockwise turn of the outer layer ·
+    <strong>'</strong> = counter-clockwise ·
+    <strong>2</strong> after a letter = 180° ·
+    <strong>Rw Lw Uw</strong> = two layers (outer + the slice beside it) ·
+    <strong>2R 2L 2U</strong> = inner slice alone, turning the same way as R L U ·
+    <strong>x y</strong> = whole-cube rotation (x follows R, y follows U)
+    &nbsp;|&nbsp; <strong>Using the 2-Look sheet on a 4x4:</strong> its lowercase <strong>r f</strong> become <strong>three</strong>
+    layers (outer + both inner slices), and <strong>M S</strong> move <strong>both</strong> inner slices together.
+    &nbsp;|&nbsp; <strong>Yellow squares</strong> = sticker facing top.
+    <strong>Strips around the perimeter</strong> = stickers facing that side.
+  </div>
+</div>
+
+<script>
+//──────────────────────────────────────────────
+// Colors (same palette as the 2-Look sheet)
+// Yellow top, white bottom → front B, left O, back G, right R
+//──────────────────────────────────────────────
+const L = '#1a1a1a';         // outline
+const COL = {
+  Y: '#FFE800',  // yellow
+  W: '#FFFFFF',  // white
+  B: '#0F0FDC',  // blue
+  G: '#5DCB3C',  // green
+  R: '#DA2F20',  // red
+  O: '#F2A53A',  // orange
+  D: '#3a3a3a',  // dark (non-yellow)
+  X: '#b5b5b5',  // grey / don't-care
+};
+const rect = (x, y, w, h, c) =>
+  `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${COL[c]}" stroke="${L}" stroke-width="0.4"/>`;
+const text = (x, y, s, fill = '#111', size = 8) =>
+  `<text x="${x}" y="${y}" font-size="${size}" font-weight="700" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" fill="${fill}">${s}</text>`;
+const svg = (body, size = 88, box = '0 0 90 90') =>
+  `<svg class="cube" width="${size}" height="${size}" viewBox="${box}">${body}</svg>`;
+
+/* Face diagram (viewBox 90x90): 4x4 face, cells 12x12 from (21,21),
+   side strips 6px thick around it. Strips read left→right or top→bottom. */
+function faceSVG({ face, back, front, left, right }, overlay = '') {
+  let out = '';
+  face.forEach((c, i) => { out += rect(21 + (i % 4) * 12, 21 + ((i / 4) | 0) * 12, 12, 12, c); });
+  for (let i = 0; i < 4; i++) {
+    const p = 21 + i * 12;
+    if (back)  out += rect(p, 13, 12, 6, back[i]);
+    if (front) out += rect(p, 71, 12, 6, front[i]);
+    if (left)  out += rect(13, p, 6, 12, left[i]);
+    if (right) out += rect(71, p, 6, 12, right[i]);
+  }
+  return svg(out + overlay, 88, '5 5 80 80');
+}
+
+/* Two centers: top (U) above front (F), 2x2 each, read left→right, back→front / top→bottom */
+function centersSVG({ u, f }) {
+  let out = '';
+  u.forEach((c, i) => { out += rect(29 + (i % 2) * 18, 4 + ((i / 2) | 0) * 18, 18, 18, c); });
+  f.forEach((c, i) => { out += rect(29 + (i % 2) * 18, 50 + ((i / 2) | 0) * 18, 18, 18, c); });
+  return svg(out + text(16, 25, 'TOP', '#777', 7) + text(15, 71, 'FRONT', '#777', 7));
+}
+
+//──────────────────────────────────────────────
+// BOGR diagrams
+//──────────────────────────────────────────────
+const BOGR = ['B', 'O', 'G', 'R'];
+const arrowDefs = `<defs><marker id="ah" markerWidth="8" markerHeight="8" refX="6.5" refY="3.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+  <path d="M0,0.5 L7,3.5 L0,6.5 Z" fill="#111"/></marker></defs>`;
+const inkOn = c => (c === 'B' || c === 'R') ? '#fff' : '#111';
+
+// White on the left: the four sides unrolled, front at the bottom, going up
+const bogrLeft = `${arrowDefs}
+  ${BOGR.map((c, i) => rect(36, 68 - i * 21, 20, 20, c) + text(46, 81 - i * 21, c, inkOn(c), 10)).join('')}
+  ${rect(14, 68, 20, 20, 'W')}${text(24, 81, 'W', '#111', 10)}
+  ${rect(58, 68, 20, 20, 'Y')}${text(68, 81, 'Y', '#111', 10)}
+  <line x1="68" y1="60" x2="68" y2="8" stroke="#111" stroke-width="2" marker-end="url(#ah)"/>`;
+
+// Yellow on top, seen from above: front at the bottom, clockwise
+const bogrTop = `${arrowDefs}
+  ${rect(31, 31, 28, 28, 'Y')}${text(45, 49, 'Y', '#111', 11)}
+  ${rect(31, 62, 28, 14, 'B')}${text(45, 72.5, 'B', '#fff', 10)}
+  ${rect(14, 31, 14, 28, 'O')}${text(21, 48.5, 'O', '#111', 10)}
+  ${rect(31, 14, 28, 14, 'G')}${text(45, 24.5, 'G', '#111', 10)}
+  ${rect(62, 31, 14, 28, 'R')}${text(69, 48.5, 'R', '#fff', 10)}
+  <path d="M27,73 Q17,73 17,63" fill="none" stroke="#111" stroke-width="2" marker-end="url(#ah)"/>
+  <path d="M17,27 Q17,17 27,17" fill="none" stroke="#111" stroke-width="2" marker-end="url(#ah)"/>
+  <path d="M63,17 Q73,17 73,27" fill="none" stroke="#111" stroke-width="2" marker-end="url(#ah)"/>`;
+
+//──────────────────────────────────────────────
+// Block highlighter
+//──────────────────────────────────────────────
+const TRIGS = [
+  { id: 'pllp',   seq: ['2R2','U2','2R2','Uw2','2R2','Uw2'], color: '#0e7c66' },
+  { id: 'ollp1',  seq: ['Rw','U2','x','Rw','U2','Rw','U2'], color: '#7d3cb5' },
+  { id: 'ollp2',  seq: ["Rw'",'U2','Lw','U2',"Rw'",'U2'], color: '#7d3cb5' },
+  { id: 'ollp3',  seq: ['Rw','U2',"Rw'",'U2',"Rw'"], color: '#7d3cb5' },
+  { id: 'flip',   seq: ['R','U',"R'",'F',"R'","F'",'R'], color: '#1f5faf' },
+  { id: 'sexy',   seq: ['R','U',"R'","U'"], color: '#c0392b' },
+];
+
+function hl(alg) {
+  return alg.split(/<br\s*\/?>/).map(line => {
+    const toks = line.replace(/[()]/g, ' ').trim().split(/\s+/).filter(Boolean);
+    const out = [];
+    let i = 0;
+    while (i < toks.length) {
+      const m = TRIGS.find(t => t.seq.every((mv, j) => toks[i + j] === mv));
+      if (m) {
+        out.push(`<span class="tg" style="color:${m.color}">(${m.seq.join(' ')})</span>`);
+        i += m.seq.length;
+      } else {
+        out.push(toks[i]); i++;
+      }
+    }
+    return out.join(' ');
+  }).join('<br>');
+}
+
+//──────────────────────────────────────────────
+// CASE DEFINITIONS
+// alg = primary · alt = alternative for the same picture
+// Every alg is simulator-verified to solve exactly the pictured case.
+//──────────────────────────────────────────────
+
+// Last two centers: top should be orange, front should be blue (white left)
+const centers = [
+  {
+    name: 'One piece, low',
+    alg: "Rw U Rw'",
+    note: 'Front: bottom right · Top: back left',
+    spec: { u: ['B','O','O','O'], f: ['B','B','B','O'] },
+  },
+  {
+    name: 'One piece, high',
+    alg: "Rw U' Rw'",
+    note: 'Front: top right · Top: front left',
+    spec: { u: ['O','O','B','O'], f: ['B','O','B','B'] },
+  },
+  {
+    name: 'Bar',
+    alg: "Rw U2 Rw'",
+    note: 'Front: right column · Top: left column',
+    spec: { u: ['B','O','B','O'], f: ['B','O','B','O'] },
+  },
+  {
+    name: 'Diagonal',
+    alg: "Rw U2 Rw' U Rw U' Rw'",
+    mk: 'bar, U, then one piece high',
+    note: 'Top: back left + front right',
+    spec: { u: ['B','O','O','B'], f: ['B','O','B','O'] },
+  },
+];
+
+// Edge pairing: front face, with the left and right strips showing the side stickers
+const eface = e => ['X','X','X','X', e[0],'B','B',e[1], e[2],'B','B',e[3], 'X','X','X','X'];
+const edges = [
+  {
+    name: 'Case 1: different heights',
+    alg: "Uw' R U R' Uw",
+    mk: 'join · swap the pair out · fix centers',
+    note: 'Have an unpaired edge at up-right first. The pair ends at up-left.',
+    spec: { face: eface(['R','X','X','G']), left: ['X','G','X','X'], right: ['X','X','R','X'] },
+  },
+  {
+    name: 'Case 2: same height',
+    alg: "Uw' R U R' F R' F' R Uw",
+    mk: 'slice · flip · slice back',
+    note: 'Nothing on top gets used up, so it works any time.',
+    spec: { face: eface(['R','R','X','X']), left: ['X','G','X','X'], right: ['X','G','X','X'] },
+  },
+];
+
+// Last two edges: all four halves matter, so both pairs are colored
+const L2E = "Uw' R U R' F R' F' R Uw";
+const lastEdges = [
+  {
+    name: 'Same height',
+    alg: L2E,
+    mk: 'slice · flip · slice back',
+    note: 'Matching halves level with each other. Solves both edges at once.',
+    spec: { face: eface(['R','R','O','O']), left: ['X','G','Y','X'], right: ['X','G','Y','X'] },
+  },
+  {
+    name: 'Different heights',
+    alg: "R U R' F R' F' R<br>" + L2E,
+    mk: 'flip the front-right edge, then the same-height alg',
+    note: 'Matching halves on a diagonal. The flip trades the two halves on the right.',
+    spec: { face: eface(['R','Y','O','G']), left: ['X','G','Y','X'], right: ['X','O','R','X'] },
+    flip: true,
+  },
+];
+
+// marks the front-right edge whose halves trade places
+const arrowFlip = `${arrowDefs}
+  <line x1="82" y1="34" x2="82" y2="56" stroke="#111" stroke-width="1.8" marker-start="url(#ah)" marker-end="url(#ah)"/>`;
+
+// OLL parity: top face only shows edges; corners come in look 2
+const Dk = 'D', Yl = 'Y';
+const oface = ({ b, l, r, f }) => {
+  const s = v => v ? Yl : Dk;
+  return [Dk,s(b),s(b),Dk, s(l),Yl,Yl,s(r), s(l),Yl,Yl,s(r), Dk,s(f),s(f),Dk];
+};
+const ostrip = v => v ? [Dk,Dk,Dk,Dk] : [Dk,Yl,Yl,Dk];
+const ollSpec = e => ({ face: oface(e), back: ostrip(e.b), front: ostrip(e.f), left: ostrip(e.l), right: ostrip(e.r) });
+const OLL_PARITY = "Rw U2 x Rw U2 Rw U2<br>Rw' U2 Lw U2 Rw' U2<br>Rw U2 Rw' U2 Rw'";
+
+const ollParity = [
+  {
+    name: 'One bad edge',
+    alg: OLL_PARITY,
+    mk: "eight wide turns, each followed by U2, then Rw' · x comes after the first U2",
+    note: 'Bad edge at the front → yellow cross done',
+    alt: "2R' U2 2L F2 2L' F2 2R2 U2<br>2R U2 2R' U2 F2 2R2 F2",
+    altNote: 'slices, not wide turns · flips that edge and moves nothing else',
+    edges: { b: 1, l: 1, r: 1, f: 0 },
+  },
+  {
+    name: 'Three bad edges',
+    alg: OLL_PARITY + "<br>3Fw R U R' U' 3Fw'",
+    mk: "OLL parity, then the L-Shape alg (its f = 3Fw)",
+    note: 'Good edge on the left → becomes the L-Shape, already at the right angle',
+    edges: { b: 0, l: 1, r: 0, f: 0 },
+  },
+];
+
+// PLL parity: corners solved, only edges move
+const PLL_PARITY = "2R2 U2 2R2 Uw2 2R2 Uw2 U2";
+const UA = "R U' R U R U R U' R' U' R2";
+const UB = "R2 U R U R' U' R' U' R' U R'";
+const Z  = "M' U M2 U M2 U M' U2 M2";
+
+// edges = color of the edge sitting at front, right, back, left
+const pllParity = [
+  {
+    name: 'Opposite swap',
+    alg: PLL_PARITY,
+    mk: 'the PLL parity alg, solved in one go',
+    note: 'Two solved edges on the left and right',
+    alt: "2R2 U2 2R2 Uw2 2R2 2U2",
+    altNote: 'last turn is the inner slice · no U2 needed',
+    edges: ['G','R','B','O'],
+  },
+  {
+    name: 'Adjacent swap',
+    alg: PLL_PARITY + `<br>y ${UB}`,
+    mk: 'PLL parity, then y + Ub',
+    note: 'Wrong edges at the front and right',
+    alt: "R2 D' x 2R2 U2 2R2 Uw2 2R2 2U2 x' D R2",
+    altNote: 'one-shot · same angle',
+    edges: ['R','B','G','O'],
+  },
+  {
+    name: 'Cross-over cycle',
+    alg: PLL_PARITY + `<br>${UB}`,
+    mk: 'PLL parity, then Ub',
+    note: 'All four wrong. Front and left hold their opposite color.',
+    edges: ['G','B','O','R'],
+  },
+  {
+    name: 'Round cycle, clockwise',
+    alg: PLL_PARITY + `<br>y ${Z} U'`,
+    mk: "PLL parity, then y + Z, then U'",
+    note: 'Each edge belongs one side further clockwise',
+    edges: ['O','B','R','G'],
+  },
+  {
+    name: 'Round cycle, counter-clockwise',
+    alg: PLL_PARITY + `<br>${Z} U'`,
+    mk: "PLL parity, then Z, then U'",
+    note: 'Each edge belongs one side further counter-clockwise',
+    edges: ['R','G','O','B'],
+  },
+];
+const HOME = { B: 0, R: 1, G: 2, O: 3 };              // front, right, back, left
+const pllSpec = e => {
+  const strip = (i, corner) => [corner, e[i], e[i], corner];
+  return { face: Array(16).fill('Y'), front: strip(0,'B'), right: strip(1,'R'), back: strip(2,'G'), left: strip(3,'O') };
+};
+// arrows run from where an edge is to where it belongs
+function pllArrows(e) {
+  const at = [[45,62],[62,45],[45,28],[28,45]];
+  let out = '';
+  e.forEach((c, i) => {
+    const j = HOME[c];
+    if (i === j) return;
+    const swap = HOME[e[j]] === i;
+    if (swap && i > j) return;
+    out += `<line x1="${at[i][0]}" y1="${at[i][1]}" x2="${at[j][0]}" y2="${at[j][1]}" stroke="#111" stroke-width="2" ${swap ? 'marker-start="url(#ah)" ' : ''}marker-end="url(#ah)"/>`;
+  });
+  return arrowDefs + out;
+}
+
+const centerSwaps = [
+  { name: 'Top ↔ front', alg: "Rw' F2 Rw2 U2 Rw'", note: 'Swaps two centers that touch' },
+  { name: 'Top ↔ bottom', alg: "Rw2 U2 D2 Rw2", note: 'Swaps two opposite centers' },
+];
+
+//──────────────────────────────────────────────
+// Render
+//──────────────────────────────────────────────
+function cardHTML(c, pic) {
+  return `
+    <div class="card">
+      <div class="card-head">
+        <div class="card-name"${pic ? '' : ' style="max-width:none"'}>${c.name}</div>
+        ${pic}
+      </div>
+      <div class="card-alg">${hl(c.alg)}</div>
+      ${c.mk ? `<div class="mk">${c.mk}</div>` : ''}
+      ${c.note ? `<div class="rec">${c.note}</div>` : ''}
+      ${c.alt ? `<div class="alt"><span class="tag">ALT</span> ${hl(c.alt)}${c.altNote ? ` <span class="altnote">· ${c.altNote}</span>` : ''}</div>` : ''}
+    </div>`;
+}
+const render = (id, cases, pic) => {
+  document.getElementById(id).innerHTML = cases.map(c => cardHTML(c, pic(c))).join('');
+};
+
+function renderLegend() {
+  const chip = (name, moves, color) =>
+    `<span class="lg" style="color:${color}">${name}</span>${moves ? ` <code>${moves}</code>` : ''}`;
+  document.getElementById('legend').innerHTML = `<strong>Block colors:</strong> ` + [
+    chip('edge flip', "R U R' F R' F' R", '#1f5faf'),
+    chip('sexy', "R U R' U'", '#c0392b'),
+    chip('OLL parity', '', '#7d3cb5'),
+    chip('PLL parity', '2R2 U2 2R2 Uw2 2R2 Uw2', '#0e7c66'),
+  ].join(' · ');
+}
+
+renderLegend();
+document.getElementById('bogr-left').innerHTML = svg(bogrLeft, 104);
+document.getElementById('bogr-top').innerHTML  = svg(bogrTop, 104);
+document.getElementById('bogr-word').innerHTML = BOGR.map(c => `<span style="color:${COL[c]}">${c}</span>`).join('');
+render('centers',      centers,     c => centersSVG(c.spec));
+render('edges',        edges,       c => faceSVG(c.spec));
+render('last-edges',   lastEdges,   c => faceSVG(c.spec, c.flip ? arrowFlip : ''));
+render('oll-parity',   ollParity,   c => faceSVG(ollSpec(c.edges)));
+render('pll-parity',   pllParity,   c => faceSVG(pllSpec(c.edges), pllArrows(c.edges)));
+render('center-swaps', centerSwaps, () => '');
+</script>
+
+</body>
+</html>
