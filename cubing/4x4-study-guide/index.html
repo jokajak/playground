@@ -25,6 +25,8 @@
     line-height: 1.3;
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
   }
 
   .page { max-width: 960px; margin: 0 auto; padding: 8px; }
@@ -229,22 +231,7 @@
   .key { font-size: 12px; line-height: 1.4; margin: 5px 0 6px; }
   .subtitle { margin: 0 0 5px; font-size: 12px; line-height: 1.35; }
 
-  .nv {
-    display: inline-block;
-    border: 1px solid #b06a00;
-    color: #8a5200;
-    background: #fff6e5;
-    border-radius: 3px;
-    padding: 0 4px;
-    font-size: 9.5px;
-    font-weight: 700;
-    line-height: 1.35;
-    letter-spacing: 0.02em;
-    text-transform: none;
-    vertical-align: 1px;
-    white-space: nowrap;
-  }
-  .lead a, .steps a { color: #1f5faf; }
+  .lead a { color: #1f5faf; }
 
   .colors {
     display: grid;
@@ -260,7 +247,7 @@
   .bogr { font-size: 26px; font-weight: 800; letter-spacing: 0.12em; line-height: 1.1; }
   .bogr span { -webkit-text-stroke: 0.4px #111; }
   .colors ul { margin: 3px 0 0 16px; font-size: 12px; line-height: 1.4; }
-  @media (max-width: 640px) {
+  @media screen and (max-width: 640px) {
     .colors { grid-template-columns: 1fr 1fr; }
     .colors > div { grid-column: 1 / -1; }
     .moves { grid-template-columns: repeat(4, 1fr); }
@@ -274,7 +261,6 @@
     .move-name { font-size: 10.5px; }
     .move-cap { font-size: 7.5px; line-height: 1.1; }
     .key { font-size: 9px; line-height: 1.25; margin: 3px 0; }
-    .nv { font-size: 7.5px; padding: 0 3px; }
     .colors { padding: 4px 8px; }
     .colors svg { width: 96px; height: 96px; }
     .colors figcaption { font-size: 8.5px; }
@@ -300,27 +286,28 @@
     .parity .card-alg { font-size: 10.5px; }
     .parity .subtitle { font-size: 10.5px; }
 
-    /* Notation off: everything else on one page, with each picture beside its text */
-    .one-page .notation { display: none; }
-    .one-page .page { padding: 0; font-size: 8.5px; line-height: 1.2; }
+    /* Notation off: everything else on one page, with each picture beside its text.
+       Kept short enough to fit Letter with 3/4 inch margins, for browsers that ignore @page. */
+    .one-page .notation, .one-page .verified, .one-page .bogr { display: none; }
+    .one-page .page { padding: 0; font-size: 8.5px; line-height: 1.15; }
     .one-page .l2e { page-break-before: auto; break-before: auto; }
-    .one-page .lead, .one-page .key { display: inline; font-size: 8.5px; line-height: 1.2; }
-    .one-page .nv { padding: 0 2px; line-height: 1.1; letter-spacing: 0; }
-    .one-page .legend { margin: 2px 0 0; padding: 1px 6px; }
-    .one-page h2 { padding: 1px 7px; margin: 3px 0 2px; line-height: 1.2; }
-    .one-page .subtitle, .one-page .l2e .subtitle, .one-page .parity .subtitle { font-size: 8.5px; line-height: 1.2; margin-bottom: 2px; }
-    .one-page .spot .subtitle { margin-top: 2px !important; }
+    .one-page h1 { font-size: 14px; border-bottom-width: 1.5px; padding-bottom: 1px; margin-bottom: 1px; }
+    .one-page h2 { font-size: 9px; line-height: 1.15; padding: 1px 6px; margin: 2px 0 1px; }
+    .one-page .lead, .one-page .key { display: inline; font-size: 8.5px; line-height: 1.15; }
+    .one-page .legend { margin: 1px 0 0; padding: 0 6px; line-height: 1.15; }
+    .one-page .subtitle, .one-page .l2e .subtitle, .one-page .parity .subtitle { font-size: 8.5px; line-height: 1.15; margin-bottom: 1px; }
+    .one-page .spot .subtitle { margin-top: 1px !important; }
 
-    .one-page .intro { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 5px; }
-    .one-page .colors { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2px; padding: 3px 4px; }
+    .one-page .intro { display: grid; grid-template-columns: minmax(0, 35fr) minmax(0, 65fr); gap: 4px; }
+    .one-page .colors { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1px 3px; padding: 2px 4px; }
     .one-page .colors > div { grid-column: 1 / 3; }
-    .one-page .colors svg { width: 66px; height: 66px; }
-    .one-page .colors figcaption { font-size: 8px; line-height: 1.15; }
-    .one-page .bogr { display: none; }
-    .one-page .colors ul { font-size: 8px; line-height: 1.15; margin: 0 0 0 10px; }
-    .one-page table.trig, .one-page .parity table.trig { margin-top: 0; font-size: 9px; }
-    .one-page table.trig td, .one-page .parity table.trig td { padding: 1px 4px; line-height: 1.2; }
-    .one-page table.trig th, .one-page .parity table.trig th { font-size: 8px; padding: 1px 4px; }
+    .one-page .colors svg { width: 48px; height: 48px; }
+    .one-page .colors figcaption { font-size: 8px; line-height: 1.1; }
+    .one-page .colors ul { font-size: 8.5px; line-height: 1.12; margin: 0 0 0 10px; }
+    .one-page table.trig, .one-page .parity table.trig { margin-top: 0; font-size: 8.5px; }
+    .one-page table.trig td, .one-page .parity table.trig td { padding: 0.5px 3px; line-height: 1.15; }
+    .one-page table.trig th, .one-page .parity table.trig th { font-size: 7.5px; line-height: 1.2; padding: 0 3px; }
+    .one-page .steps table.trig code { font-size: 8.5px; padding: 0 1px; }
     .one-page .steps table.trig td { white-space: nowrap; }
     .one-page .steps table.trig td:last-child { white-space: normal; }
     .one-page .steps table.trig th { width: auto !important; }
@@ -332,7 +319,7 @@
     .one-page .spot, .one-page .pll { grid-column: 1 / 4; }
     .one-page .oll { grid-column: 1 / 3; grid-row: 2; }
     .one-page .swaps { grid-column: 3 / 4; grid-row: 2; }
-    .one-page .grid, .one-page .parity .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; }
+    .one-page .grid, .one-page .parity .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; }
     .one-page #centers { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .one-page #edges { grid-template-columns: minmax(0, 9fr) minmax(0, 12fr) minmax(0, 10.4fr); }
     .one-page .parity #oll-parity { grid-template-columns: minmax(0, 4fr) minmax(0, 5fr); }
@@ -341,20 +328,24 @@
     .one-page .card, .one-page .parity .card {
       display: block;
       position: relative;
-      min-height: 57px;
-      padding: 1px 1px 1px 56px;
+      min-height: 47px;
+      padding: 0 1px 0 48px;
+      font-size: 8.5px;
+      line-height: 1.1;
     }
     .one-page .card-head { display: block; }
     .one-page #edges svg.cube, .one-page #last-edges svg.cube, .one-page .parity .grid svg.cube {
-      width: 55px !important; height: 55px !important;
+      width: 46px !important; height: 46px !important;
     }
-    .one-page .grid svg.cube { position: absolute; left: -1px; top: 0; }
-    .one-page #centers .card { min-height: 66px; }
-    .one-page #centers svg.cube { width: 66px !important; height: 66px !important; }
+    .one-page .grid svg.cube { position: absolute; left: 0; top: 0; }
+    .one-page #centers .card { min-height: 54px; padding-left: 53px; }
+    .one-page #centers svg.cube { width: 53px !important; height: 53px !important; }
     .one-page #last-edges svg text { font-size: 9px; }
     .one-page .card-name, .one-page .card-alg, .one-page .mk, .one-page .rec { text-align: left; max-width: none; }
-    .one-page .card-name { font-size: 10px; line-height: 1.15; }
-    .one-page .card-alg, .one-page .parity .card-alg { font-size: 9.5px; }
+    .one-page .card-name { font-size: 10px; line-height: 1.1; }
+    .one-page .card-alg, .one-page .parity .card-alg { font-size: 9.5px; line-height: 1.08; }
+    .one-page .mk, .one-page .rec { display: inline; font-size: 8.5px; line-height: 1.1; color: #555; }
+    .one-page .mk::after { content: '. '; }
     .one-page #center-swaps .card { min-height: 0; padding-left: 5px; }
   }
 </style>
@@ -368,13 +359,12 @@
 
   <h1>4x4 — Study Guide</h1>
   <p class="lead">
-    Follows SoupTimmy's <a href="https://www.youtube.com/watch?v=5HiCXtFsWF4">How to solve a 4x4 Cube in 2026</a> (youtube.com/watch?v=5HiCXtFsWF4), step by step in the same order,
-    with the spoken moves written out as notation. Anything tagged <span class="nv">not in video</span> is an extra. Every algorithm and diagram is
-    simulator-verified. The 3x3 stage is on the <a href="../2look-cfop-cheatsheet/">2-Look CFOP sheet</a>.
+    <span class="verified">Every algorithm is simulator-verified.</span> 3x3 stage: <a href="../2look-cfop-cheatsheet/">2-Look CFOP sheet</a>.
+    Method: SoupTimmy, <a href="https://www.youtube.com/watch?v=5HiCXtFsWF4">How to solve a 4x4 Cube in 2026</a>.
   </p>
 
   <!-- ─────────────────────── MOVES ─────────────────────── -->
-  <h2 class="notation">Move notation <span class="nv">not in video</span></h2>
+  <h2 class="notation">Move notation</h2>
   <div class="moves notation" id="moves"></div>
   <p class="key">
     <span class="notation"><strong>Don't mix up <code>R</code>, <code>Rw</code> and <code>2R</code>:</strong> that breaks the parity algorithms.
@@ -389,7 +379,7 @@
   <!-- ─────────────────────── COLORS ────────────────────── -->
   <div class="intro">
   <div>
-  <h2>Colors · BOGR <span class="nv">not in video</span></h2>
+  <h2>Colors · BOGR</h2>
   <div class="colors">
     <figure><span id="bogr-left"></span><figcaption>White on the <strong>left</strong>:<br>read <strong>upward</strong> from the front</figcaption></figure>
     <figure><span id="bogr-top"></span><figcaption>Yellow on <strong>top</strong>, from above:<br>read <strong>clockwise</strong> from the front</figcaption></figure>
@@ -397,7 +387,7 @@
       <div class="bogr" id="bogr-word"></div>
       <ul>
         <li><strong>B</strong>lue → <strong>O</strong>range → <strong>G</strong>reen → <strong>R</strong>ed, then back to blue. White is always opposite yellow.</li>
-        <li><strong>The video's way:</strong> no acronym. Hold a solved 3x3 beside the 4x4 and match it: white on the left, blue in front, red underneath.</li>
+        <li><strong>Or copy a 3x3:</strong> hold a solved one beside the 4x4 and match it: white on the left, blue in front, red underneath.</li>
         <li><strong>Why it matters:</strong> a 4x4 has no fixed centers, so nothing stops you from building them in the wrong order.</li>
       </ul>
     </div>
@@ -409,50 +399,43 @@
     <h2>The solve, in order</h2>
     <table class="trig">
       <thead>
-        <tr><th style="width:16%">Step</th><th style="width:7%">Video</th><th style="width:15%">Hold</th><th>Do</th></tr>
+        <tr><th style="width:16%">Step</th><th style="width:15%">Hold</th><th>Do</th></tr>
       </thead>
       <tbody>
         <tr>
           <td class="tname">1 · White center</td>
-          <td><a href="https://www.youtube.com/watch?v=5HiCXtFsWF4&amp;t=0s">0:00</a></td>
           <td>Any way</td>
           <td>Pair white pieces into <strong>bars</strong>, add a third for a <strong>boomerang</strong> (three of four), then bring in the last one.</td>
         </tr>
         <tr>
           <td class="tname">2 · Yellow center</td>
-          <td><a href="https://www.youtube.com/watch?v=5HiCXtFsWF4&amp;t=224s">3:44</a></td>
           <td>White on the bottom</td>
           <td>Same again on the opposite side. Bringing a piece up splits white, so move it aside and turn back down.</td>
         </tr>
         <tr>
           <td class="tname">3 · Middle centers</td>
-          <td><a href="https://www.youtube.com/watch?v=5HiCXtFsWF4&amp;t=443s">7:23</a></td>
           <td>White on the <strong>left</strong></td>
           <td>Blue first, then red next to it. No algorithms: piece up (<code>Rw</code>), move it to the side (<code>U</code>), back down (<code>Rw'</code>).</td>
         </tr>
         <tr>
           <td class="tname">4 · Last two centers</td>
-          <td><a href="https://www.youtube.com/watch?v=5HiCXtFsWF4&amp;t=795s">13:15</a></td>
           <td>White on the left</td>
           <td>Green and orange together, with the same moves.</td>
         </tr>
         <tr>
           <td class="tname">5 · Edges</td>
-          <td><a href="https://www.youtube.com/watch?v=5HiCXtFsWF4&amp;t=900s">15:00</a></td>
           <td>Any side up</td>
           <td>Pair until all four top and all four bottom edges are done, then the last four, then the last two.</td>
         </tr>
         <tr>
           <td class="tname">6 · Solve like a 3x3</td>
-          <td><a href="https://www.youtube.com/watch?v=5HiCXtFsWF4&amp;t=2014s">33:34</a></td>
           <td>Your usual way</td>
           <td><strong>Outer layers only</strong>, and nothing you paired comes apart.</td>
         </tr>
         <tr>
           <td class="tname">7 · Parity</td>
-          <td><a href="https://www.youtube.com/watch?v=5HiCXtFsWF4&amp;t=2078s">34:38</a></td>
           <td>Yellow on top</td>
-          <td><strong>OLL parity</strong> can show up at the yellow cross, <strong>PLL parity</strong> near the end.</td>
+          <td><strong>OLL parity</strong> may show at the yellow cross, <strong>PLL parity</strong> near the end.</td>
         </tr>
       </tbody>
     </table>
@@ -499,13 +482,13 @@
         <tr>
           <td class="tname"><span class="sw" style="background:#7d3cb5"></span>OLL parity</td>
           <td>The yellow cross, which won't come out however often you do the algorithm</td>
-          <td>An <strong>odd</strong> number of good edges. In the video: a line plus one more, so <strong>three</strong> good and one bad.</td>
+          <td>An <strong>odd</strong> number of good edges. Three good and one bad (a line plus one more), or one good and three bad.</td>
           <td>Hold the bad edge in <strong>front</strong> and do the algorithm. Then carry on as normal.</td>
         </tr>
         <tr>
           <td class="tname"><span class="sw" style="background:#0e7c66"></span>PLL parity</td>
           <td>The end of the last layer</td>
-          <td><strong>Two</strong> edges swapped, opposite or next to each other. With SoupTimmy's 3x3 corner check: two good corners and two bad.</td>
+          <td><strong>Two</strong> edges swapped, opposite or next to each other. Easiest to see once the corners are solved.</td>
           <td>Yellow on top, <strong>any angle</strong>, do the algorithm once. Then solve it as a normal 3x3.</td>
         </tr>
       </tbody>
@@ -527,7 +510,7 @@
     </div>
 
     <div class="swaps">
-    <h2>Centers in the wrong place? <span class="nv">not in video</span></h2>
+    <h2>Centers in the wrong place?</h2>
     <p class="subtitle">
       If a corner's colors don't fit the centers, two centers are swapped. Fix it before the 3x3 stage. Both keep every edge pair together, but scramble
       the pieces around them.
@@ -714,7 +697,7 @@ function hl(alg) {
 
 //──────────────────────────────────────────────
 // CASE DEFINITIONS
-// alg = moves for the picture · nv = not in SoupTimmy's video
+// alg = moves for the picture
 // Every alg is simulator-verified to solve exactly the pictured case.
 //──────────────────────────────────────────────
 
@@ -742,7 +725,6 @@ const centers = [
     name: 'Checkered top',
     alg: "Rw U2 Rw' U Rw U' Rw'",
     mk: 'bars move, U, boomerang move',
-    nv: 'not in video',
     spec: { u: ['B','O','O','B'], f: ['B','O','B','O'] },
   },
 ];
@@ -847,13 +829,12 @@ const ollParity = [
     alg: OLL_PARITY + "<br>3Fw R U R' U' 3Fw'",
     mk: "OLL parity, then the L-Shape alg (its f = 3Fw)",
     note: 'Good edge on the left → becomes the L-Shape, already at the right angle',
-    nv: 'not in video',
     edges: { b: 0, l: 1, r: 0, f: 0 },
   },
 ];
 
 // PLL parity: corners solved, only edges move
-const PLL_PARITY = "2R2 U2 2R2 Uw2 2R2 Uw2 U2";  // the video stops at the last Uw2; U2 lines the top back up
+const PLL_PARITY = "2R2 U2 2R2 Uw2 2R2 Uw2 U2";  // the last U2 lines the top back up
 const UA = "R U' R U R U R U' R' U' R2";
 const UB = "R2 U R U R' U' R' U' R' U R'";
 const Z  = "M' U M2 U M2 U M' U2 M2";
@@ -871,7 +852,6 @@ const pllParity = [
     name: 'Adjacent swap',
     alg: PLL_PARITY + `<br>y ${UB}`,
     mk: 'PLL parity, then y + Ub',
-    nv: 'follow-up not in video',
     note: 'Wrong edges at the front and right',
     edges: ['R','B','G','O'],
   },
@@ -879,7 +859,6 @@ const pllParity = [
     name: 'Cross-over cycle',
     alg: PLL_PARITY + `<br>${UB}`,
     mk: 'PLL parity, then Ub',
-    nv: 'follow-up not in video',
     note: 'All four wrong. Front and left hold their opposite color.',
     edges: ['G','B','O','R'],
   },
@@ -887,7 +866,6 @@ const pllParity = [
     name: 'Round cycle, clockwise',
     alg: PLL_PARITY + `<br>y ${Z} U'`,
     mk: "PLL parity, then y + Z, then U'",
-    nv: 'follow-up not in video',
     note: 'Each edge belongs one side further clockwise',
     edges: ['O','B','R','G'],
   },
@@ -895,7 +873,6 @@ const pllParity = [
     name: 'Round cycle, counter-clockwise',
     alg: PLL_PARITY + `<br>${Z} U'`,
     mk: "PLL parity, then Z, then U'",
-    nv: 'follow-up not in video',
     note: 'Each edge belongs one side further counter-clockwise',
     edges: ['R','G','O','B'],
   },
@@ -935,7 +912,7 @@ function cardHTML(c, pic) {
         ${pic}
       </div>
       <div class="card-alg">${hl(c.alg)}</div>
-      ${c.mk || c.nv ? `<div class="mk">${c.mk || ''}${c.nv ? ` <span class="nv">${c.nv}</span>` : ''}</div>` : ''}
+      ${c.mk ? `<div class="mk">${c.mk}</div>` : ''}
       ${c.note ? `<div class="rec">${c.note}</div>` : ''}
     </div>`;
 }
