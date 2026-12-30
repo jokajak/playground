@@ -157,7 +157,7 @@
 
   @media print {
     body { font-size: 12.5px; }
-    .no-print { display: none; }
+    .no-print { display: none !important; }
 
     /* Page 1: colors, step order, centers, edges */
     h1 {
@@ -192,8 +192,14 @@
     table.trig th { font-size: 10.5px; padding: 4px 6px; }
     table.trig td { padding: 4px 6px; line-height: 1.25; }
   }
-  .no-print {
+  .print-bar {
     position: fixed; top: 8px; right: 8px;
+    display: flex; align-items: center; gap: 10px;
+    background: #fff;
+    font-size: 12px;
+  }
+  .print-bar label { display: flex; align-items: center; gap: 5px; cursor: pointer; }
+  .print-bar button {
     background: #1a1a1a; color: white;
     border: 0; padding: 6px 12px;
     cursor: pointer; border-radius: 4px;
@@ -258,6 +264,7 @@
     .colors { grid-template-columns: 1fr 1fr; }
     .colors > div { grid-column: 1 / -1; }
     .moves { grid-template-columns: repeat(4, 1fr); }
+    .print-bar { position: static; justify-content: flex-end; padding: 8px 8px 0; }
     table.trig td.tname { white-space: normal; }
   }
   @media print {
@@ -292,11 +299,71 @@
     .parity svg.cube { width: 62px !important; height: 62px !important; }
     .parity .card-alg { font-size: 10.5px; }
     .parity .subtitle { font-size: 10.5px; }
+
+    /* Notation off: everything else on one page, with each picture beside its text */
+    .one-page .notation { display: none; }
+    .one-page .page { padding: 0; font-size: 8.5px; line-height: 1.2; }
+    .one-page .l2e { page-break-before: auto; break-before: auto; }
+    .one-page .lead, .one-page .key { display: inline; font-size: 8.5px; line-height: 1.2; }
+    .one-page .nv { padding: 0 2px; line-height: 1.1; letter-spacing: 0; }
+    .one-page .legend { margin: 2px 0 0; padding: 1px 6px; }
+    .one-page h2 { padding: 1px 7px; margin: 3px 0 2px; line-height: 1.2; }
+    .one-page .subtitle, .one-page .l2e .subtitle, .one-page .parity .subtitle { font-size: 8.5px; line-height: 1.2; margin-bottom: 2px; }
+    .one-page .spot .subtitle { margin-top: 2px !important; }
+
+    .one-page .intro { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 5px; }
+    .one-page .colors { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2px; padding: 3px 4px; }
+    .one-page .colors > div { grid-column: 1 / 3; }
+    .one-page .colors svg { width: 66px; height: 66px; }
+    .one-page .colors figcaption { font-size: 8px; line-height: 1.15; }
+    .one-page .bogr { display: none; }
+    .one-page .colors ul { font-size: 8px; line-height: 1.15; margin: 0 0 0 10px; }
+    .one-page table.trig, .one-page .parity table.trig { margin-top: 0; font-size: 9px; }
+    .one-page table.trig td, .one-page .parity table.trig td { padding: 1px 4px; line-height: 1.2; }
+    .one-page table.trig th, .one-page .parity table.trig th { font-size: 8px; padding: 1px 4px; }
+    .one-page .steps table.trig td { white-space: nowrap; }
+    .one-page .steps table.trig td:last-child { white-space: normal; }
+    .one-page .steps table.trig th { width: auto !important; }
+    .one-page .steps table.trig th:last-child { width: 100% !important; }
+    .one-page .spot th:nth-child(1) { width: 11% !important; }
+    .one-page .spot th:nth-child(3) { width: 38% !important; }
+
+    .one-page .parity { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 3px; }
+    .one-page .spot, .one-page .pll { grid-column: 1 / 4; }
+    .one-page .oll { grid-column: 1 / 3; grid-row: 2; }
+    .one-page .swaps { grid-column: 3 / 4; grid-row: 2; }
+    .one-page .grid, .one-page .parity .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; }
+    .one-page #centers { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .one-page #edges { grid-template-columns: minmax(0, 9fr) minmax(0, 12fr) minmax(0, 10.4fr); }
+    .one-page .parity #oll-parity { grid-template-columns: minmax(0, 4fr) minmax(0, 5fr); }
+    .one-page .parity #center-swaps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .one-page .swaps h2 { letter-spacing: 0.02em; }
+    .one-page .card, .one-page .parity .card {
+      display: block;
+      position: relative;
+      min-height: 57px;
+      padding: 1px 1px 1px 56px;
+    }
+    .one-page .card-head { display: block; }
+    .one-page #edges svg.cube, .one-page #last-edges svg.cube, .one-page .parity .grid svg.cube {
+      width: 55px !important; height: 55px !important;
+    }
+    .one-page .grid svg.cube { position: absolute; left: -1px; top: 0; }
+    .one-page #centers .card { min-height: 66px; }
+    .one-page #centers svg.cube { width: 66px !important; height: 66px !important; }
+    .one-page #last-edges svg text { font-size: 9px; }
+    .one-page .card-name, .one-page .card-alg, .one-page .mk, .one-page .rec { text-align: left; max-width: none; }
+    .one-page .card-name { font-size: 10px; line-height: 1.15; }
+    .one-page .card-alg, .one-page .parity .card-alg { font-size: 9.5px; }
+    .one-page #center-swaps .card { min-height: 0; padding-left: 5px; }
   }
 </style>
 </head>
 <body>
-<button class="no-print" onclick="window.print()">🖨 Print</button>
+<div class="no-print print-bar">
+  <label><input type="checkbox" id="with-notation" checked> Include move notation</label>
+  <button id="print">🖨 Print</button>
+</div>
 <div class="page">
 
   <h1>4x4 — Study Guide</h1>
@@ -307,19 +374,21 @@
   </p>
 
   <!-- ─────────────────────── MOVES ─────────────────────── -->
-  <h2>Move notation <span class="nv">not in video</span></h2>
-  <div class="moves" id="moves"></div>
+  <h2 class="notation">Move notation <span class="nv">not in video</span></h2>
+  <div class="moves notation" id="moves"></div>
   <p class="key">
-    <strong>Don't mix up <code>R</code>, <code>Rw</code> and <code>2R</code>:</strong> that breaks the parity algorithms.
+    <span class="notation"><strong>Don't mix up <code>R</code>, <code>Rw</code> and <code>2R</code>:</strong> that breaks the parity algorithms.
     The marks go on any move, so <code>2R2</code> is the inner slice turned twice and <code>Uw'</code> is two top layers to the right.
     <strong>Using the 2-Look sheet on a 4x4:</strong> its lowercase <code>r</code> <code>f</code> become <strong>three</strong> layers, like <code>3Fw</code>,
-    and its <code>M</code> <code>S</code> move <strong>both</strong> inner slices.
+    and its <code>M</code> <code>S</code> move <strong>both</strong> inner slices.</span>
     <strong>Strips around a flat picture</strong> are the stickers facing that side.
   </p>
 
   <div class="legend" id="legend"></div>
 
   <!-- ─────────────────────── COLORS ────────────────────── -->
+  <div class="intro">
+  <div>
   <h2>Colors · BOGR <span class="nv">not in video</span></h2>
   <div class="colors">
     <figure><span id="bogr-left"></span><figcaption>White on the <strong>left</strong>:<br>read <strong>upward</strong> from the front</figcaption></figure>
@@ -332,6 +401,7 @@
         <li><strong>Why it matters:</strong> a 4x4 has no fixed centers, so nothing stops you from building them in the wrong order.</li>
       </ul>
     </div>
+  </div>
   </div>
 
   <!-- ─────────────────────── ORDER ─────────────────────── -->
@@ -387,6 +457,7 @@
       </tbody>
     </table>
   </div>
+  </div>
 
   <!-- ─────────────────────── CENTERS ───────────────────── -->
   <h2>Steps 1–4 · Centers</h2>
@@ -418,6 +489,7 @@
 
   <!-- ─────────────────────── PARITY ────────────────────── -->
   <div class="parity">
+    <div class="spot">
     <h2>Parity — how to spot it</h2>
     <table class="trig">
       <thead>
@@ -442,19 +514,26 @@
       Each one turns up in about half of solves, independently, so about a quarter have both.
       Parity is part of the puzzle, not a mistake in your solve.
     </p>
+    </div>
 
+    <div class="oll">
     <h2>OLL Parity — at the yellow cross</h2>
     <div class="grid" id="oll-parity"></div>
+    </div>
 
+    <div class="pll">
     <h2>PLL Parity — shown with the corners already solved</h2>
     <div class="grid" id="pll-parity"></div>
+    </div>
 
+    <div class="swaps">
     <h2>Centers in the wrong place? <span class="nv">not in video</span></h2>
     <p class="subtitle">
       If a corner's colors don't fit the centers, two centers are swapped. Fix it before the 3x3 stage. Both keep every edge pair together, but scramble
       the pieces around them.
     </p>
     <div class="grid" id="center-swaps"></div>
+    </div>
   </div>
 </div>
 
@@ -876,6 +955,13 @@ function renderLegend() {
     chip('PLL parity', '2R2 U2 2R2 Uw2 2R2 Uw2', '#0e7c66'),
   ].join(' · ');
 }
+
+// Printing: with the notation it takes two pages, without it everything else fits on one
+const withNotation = document.getElementById('with-notation');
+const setPrint = () => document.body.classList.toggle('one-page', !withNotation.checked);
+withNotation.addEventListener('change', setPrint);
+setPrint();
+document.getElementById('print').addEventListener('click', () => window.print());
 
 renderLegend();
 document.getElementById('moves').innerHTML = moves.map(m =>
